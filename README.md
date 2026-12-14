@@ -14,7 +14,8 @@ diperiksa mesin dengan `ael check`, bukan sekadar dokumen.
 ## Struktur
 
 ```
-apps/web/          Next.js: dashboard + FHIR API routes
+apps/api/          Bun + Hono: FHIR API, RBAC, audit, scribe review
+apps/web/          React + Vite SPA: dashboard + EMR forms
 packages/fhir/     Tipe resource FHIR R4 + validator (murni, tanpa I/O)
 packages/scribe/   Kontrak draf SOAP AI (provider belum diintegrasikan)
 db/                Skema Drizzle/PostgreSQL + repository
@@ -24,10 +25,11 @@ db/                Skema Drizzle/PostgreSQL + repository
 ## Jalan lokal
 
 ```bash
-npm install
-npm test          # Vitest: validator, repository, FHIR service
-npm run typecheck
-npm run dev       # http://localhost:3000
+bun install
+bun run test       # Vitest: validator, repository, FHIR service
+bun run typecheck
+bun run dev:api    # Hono API di http://localhost:3001
+bun run dev:web    # Vite SPA di http://localhost:5173 (proxy /api ke API)
 ```
 
 Scaffold saat ini memakai repository in-memory (data hilang saat restart);
@@ -40,12 +42,12 @@ Semua endpoint mengembalikan JSON FHIR murni
 (`Content-Type: application/fhir+json`); error berbentuk `OperationOutcome`.
 
 ```bash
-curl -X POST localhost:3000/api/fhir/Patient \
+curl -X POST localhost:3001/api/fhir/Patient \
   -H 'content-type: application/fhir+json' \
   -d '{"resourceType":"Patient","name":[{"family":"Saputra","given":["Budi"]}],"gender":"male","birthDate":"1990-05-17"}'
 
-curl 'localhost:3000/api/fhir/Patient?name=budi'
-curl localhost:3000/api/fhir/Patient/patient-1
+curl 'localhost:3001/api/fhir/Patient?name=budi'
+curl localhost:3001/api/fhir/Patient/patient-1
 ```
 
 ## Belum termasuk

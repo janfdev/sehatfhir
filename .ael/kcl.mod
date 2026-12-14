@@ -9,4 +9,4 @@ packs = { path = ".gen/packs" }
 
 [ael]
 packs = ["security"]
-ignore = ["**/*.config.*", "**/*.d.ts", "**/.next/**"]
+ignore = ["**/*.config.*", "**/*.d.ts", "**/dist/**"]

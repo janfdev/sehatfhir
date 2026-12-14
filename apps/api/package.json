@@ -1,0 +1,1 @@
+{"dependencies":{"@sehatfhir/db":"*","@sehatfhir/fhir":"*","@sehatfhir/scribe":"*","hono":"^4.10.0"},"name":"@sehatfhir/api","private":true,"scripts":{"dev":"bun --hot src/index.ts","start":"bun src/index.ts"},"type":"module","version":"0.1.0"}

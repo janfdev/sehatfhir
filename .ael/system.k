@@ -42,7 +42,7 @@ ael.Constraint("dummy_data_only") {
     category = "policy"
     title = "Dummy data only"
     statement = "SehatFHIR is a portfolio demo, so it stores only fictional seed patients and never real patient data."
-    scope = [ref.component("web_app"), ref.component("data_layer"), ref.component("scribe")]
+    scope = [ref.component("api_server"), ref.component("data_layer"), ref.component("scribe")]
     description = "No regulatory-compliance claim (UU PDP / Permenkes) and no real SATUSEHAT integration in the MVP; seed data is fictional and marked as such."
 }
 
@@ -50,7 +50,7 @@ ael.Constraint("fhir_r4_compatibility") {
     category = "compatibility"
     title = "FHIR R4 compatibility"
     statement = "Every stored and returned clinical resource conforms to its HL7 FHIR R4 profile before it crosses the API."
-    scope = [ref.component("fhir_core"), ref.component("web_app")]
+    scope = [ref.component("fhir_core"), ref.component("api_server")]
 }
 
 # ------------------------------------------------------------------ interfaces
@@ -77,7 +77,7 @@ ael.Invariant("validated_before_storage") {
     category = "safety"
     title = "Validated before storage"
     statement = "No clinical resource reaches storage until the FHIR core validates it against its R4 profile."
-    scope = [ref.component("fhir_core"), ref.component("data_layer"), ref.component("web_app")]
+    scope = [ref.component("fhir_core"), ref.component("data_layer"), ref.component("api_server")]
     description = "Validation failures return an OperationOutcome and write nothing. Verifier test lands with Milestone 1 (POST /api/fhir/Patient round-trip)."
 }
 
@@ -85,15 +85,15 @@ ael.Invariant("human_review_before_soap_saved") {
     category = "safety"
     title = "Human review before saving"
     statement = "AI-generated SOAP text enters the medical record only after a doctor reviews, corrects, and approves it."
-    scope = [ref.component("scribe"), ref.component("web_app")]
-    description = "The scribe package has no path to storage; only the web review operation persists an approved Composition. Verifier test lands with the scribe milestone."
+    scope = [ref.component("scribe"), ref.component("api_server"), ref.component("web_app")]
+    description = "The scribe package has no path to storage; only the API review operation persists an approved Composition. Verifier test lands with the scribe milestone."
 }
 
 ael.Invariant("audio_not_retained") {
     category = "security"
     title = "Audio not retained"
     statement = "Original consultation audio is discarded once transcription finishes and is never written to durable storage."
-    scope = [ref.component("scribe"), ref.component("web_app")]
+    scope = [ref.component("scribe"), ref.component("api_server")]
     description = "Verifier test lands with the scribe milestone."
 }
 
@@ -101,7 +101,7 @@ ael.Invariant("role_authorized_access") {
     category = "security"
     title = "Role-authorized access"
     statement = "Every medical-record read or write first checks that the session role may perform that action."
-    scope = [ref.component("web_app")]
+    scope = [ref.component("api_server")]
     description = "Roles are doctor, nurse, and admin. Verifier tests land with the RBAC milestone."
 }
 
@@ -109,7 +109,7 @@ ael.Invariant("every_record_access_audited") {
     category = "security"
     title = "Every access audited"
     statement = "Each medical-record read or write appends an audit entry naming who acted, when, and on which resource."
-    scope = [ref.component("web_app"), ref.component("data_layer")]
+    scope = [ref.component("api_server"), ref.component("data_layer")]
     description = "Verifier tests land with the RBAC/audit milestone."
 }
 
@@ -117,14 +117,14 @@ ael.Invariant("pure_fhir_responses") {
     category = "consistency"
     title = "Pure FHIR responses"
     statement = "FHIR endpoints return bare FHIR resources without a custom envelope, and errors return OperationOutcome resources."
-    scope = [ref.component("web_app"), ref.component("fhir_core")]
+    scope = [ref.component("api_server"), ref.component("fhir_core")]
 }
 
 ael.Invariant("bundle_all_or_nothing") {
     category = "consistency"
     title = "Bundle all or nothing"
     statement = "A transaction Bundle either persists the whole visit or persists none of it, never a partial visit."
-    scope = [ref.component("web_app"), ref.component("data_layer"), ref.component("fhir_core")]
+    scope = [ref.component("api_server"), ref.component("data_layer"), ref.component("fhir_core")]
     description = "Encoded from FHIR transaction semantics; confirm before Milestone 2 implements the Bundle endpoint."
 }
 
@@ -144,6 +144,7 @@ ael.Component("fhir_core") {
     description = "Planned home: packages/fhir. Pure and I/O-free so validation is unit-testable without a database or network."
     forbids = [
         ael.Forbid(ref.component("web_app")) { reason = "The FHIR core stays framework-free; the web app depends on it, never the reverse." }
+        ael.Forbid(ref.component("api_server")) { reason = "The FHIR core stays framework-free; the API server depends on it, never the reverse." }
         ael.Forbid(ref.component("scribe")) { reason = "Clinical resource rules must not depend on AI drafting code." }
         ael.Forbid(ref.component("data_layer")) { reason = "Validation and mapping stay pure; persistence depends on the core, not the reverse." }
         ael.Forbid(ref.component("external_ai_provider")) { reason = "Resource validation never calls an external AI service." }
@@ -165,8 +166,9 @@ ael.Component("data_layer") {
         ael.Use(ref.component("fhir_core")) { purpose = "Resource types and row-to-FHIR mapping for stored JSON." }
     ]
     forbids = [
-        ael.Forbid(ref.component("web_app")) { reason = "Storage must not depend on HTTP or UI code." }
-        ael.Forbid(ref.component("scribe")) { reason = "AI drafts reach storage only through the reviewed web operation, never directly." }
+        ael.Forbid(ref.component("api_server")) { reason = "Storage must not depend on HTTP handler code." }
+        ael.Forbid(ref.component("web_app")) { reason = "Storage must not depend on UI code." }
+        ael.Forbid(ref.component("scribe")) { reason = "AI drafts reach storage only through the reviewed API operation, never directly." }
         ael.Forbid(ref.component("external_ai_provider")) { reason = "Persistence never calls an external AI service." }
     ]
     preserves = [
@@ -189,6 +191,7 @@ ael.Component("scribe") {
     ]
     forbids = [
         ael.Forbid(ref.component("data_layer")) { per = [ref.invariant("human_review_before_soap_saved")] }
+        ael.Forbid(ref.component("api_server")) { reason = "The scribe returns drafts; the API server calls it, never the reverse." }
         ael.Forbid(ref.component("web_app")) { reason = "The scribe returns drafts; presentation and approval belong to the web app." }
     ]
     satisfies = [ref.requirement("reviewed_ai_scribe")]
@@ -198,11 +201,11 @@ ael.Component("scribe") {
     ]
 }
 
-ael.Component("web_app") {
-    runtime = "nextjs_app_router"
-    title = "Web application"
-    statement = "The Next.js app serves the clinic dashboard, EMR forms, scribe recorder, and the FHIR HTTP API routes."
-    description = "Planned home: apps/web. Session auth with role-based access; no external auth service in the MVP."
+ael.Component("api_server") {
+    runtime = "bun_hono"
+    title = "API server"
+    statement = "The Bun and Hono API server serves the FHIR HTTP API, session RBAC, audit logging, and scribe review persistence."
+    description = "Home: apps/api. Session auth with role-based access; no external auth service in the MVP."
     implements = [ref.interface("fhir_http_api")]
     uses = [
         ael.Use(ref.component("fhir_core")) { purpose = "Validate and map every FHIR resource crossing the API." }
@@ -211,12 +214,12 @@ ael.Component("web_app") {
     ]
     forbids = [
         ael.Forbid(ref.component("external_ai_provider")) { reason = "Only the scribe package talks to the AI provider, so prompts and audio handling stay in one auditable place." }
+        ael.Forbid(ref.component("web_app")) { reason = "The API server never depends on frontend code; the web app calls it over HTTP." }
     ]
     satisfies = [
         ref.requirement("fhir_r4_api")
         ref.requirement("complete_encounter_bundle")
         ref.requirement("rbac_and_audit")
-        ref.requirement("clinic_dashboard")
     ]
     preserves = [
         ref.invariant("validated_before_storage")
@@ -227,6 +230,21 @@ ael.Component("web_app") {
         ref.invariant("pure_fhir_responses")
         ref.invariant("bundle_all_or_nothing")
     ]
+}
+
+ael.Component("web_app") {
+    runtime = "react_vite_spa"
+    title = "Web application"
+    statement = "The React and Vite single-page app serves the clinic dashboard, EMR forms, and scribe recorder over the FHIR API."
+    description = "Home: apps/web. Talks to the API server over HTTP only; holds no clinical data access of its own."
+    consumes = [ref.interface("fhir_http_api")]
+    forbids = [
+        ael.Forbid(ref.component("data_layer")) { reason = "The browser app never touches storage directly; every record access goes through the audited API." }
+        ael.Forbid(ref.component("scribe")) { reason = "SOAP drafts are requested through the API so review and audit stay server-side." }
+        ael.Forbid(ref.component("external_ai_provider")) { reason = "Only the scribe package talks to the AI provider, so prompts and audio handling stay in one auditable place." }
+    ]
+    satisfies = [ref.requirement("clinic_dashboard")]
+    preserves = [ref.invariant("human_review_before_soap_saved")]
 }
 
 ael.Component("external_ai_provider") {
@@ -267,13 +285,13 @@ ael.State(ref.component("scribe"), "soap_draft") {
         ael.Transition {
             from = "drafted"
             to = "approved"
-            via = [ref.component("web_app").operation("review_and_save_soap")]
+            via = [ref.component("api_server").operation("review_and_save_soap")]
             condition = "doctor reviewed and approved the draft"
         }
         ael.Transition {
             from = "drafted"
             to = "discarded"
-            via = [ref.component("web_app").operation("review_and_save_soap")]
+            via = [ref.component("api_server").operation("review_and_save_soap")]
             condition = "doctor rejected the draft instead of saving it"
         }
     ]
@@ -339,7 +357,7 @@ ael.Operation(ref.component("scribe"), "draft_soap") {
     preserves = [ref.invariant("human_review_before_soap_saved"), ref.invariant("audio_not_retained")]
 }
 
-ael.Operation(ref.component("web_app"), "serve_fhir_request") {
+ael.Operation(ref.component("api_server"), "serve_fhir_request") {
     interface = ref.interface("fhir_http_api")
     title = "Serve FHIR request"
     statement = "Each FHIR request checks the session role, validates writes, persists or reads resources, and appends an audit entry."
@@ -364,7 +382,7 @@ ael.Operation(ref.component("web_app"), "serve_fhir_request") {
     ]
 }
 
-ael.Operation(ref.component("web_app"), "review_and_save_soap") {
+ael.Operation(ref.component("api_server"), "review_and_save_soap") {
     title = "Review and save SOAP"
     statement = "The doctor reviews and corrects the SOAP draft, and only approval persists it as a Composition on the Encounter."
     calls = [
@@ -390,7 +408,7 @@ ael.Flow("scribe_review_flow") {
     trigger = ref.component("scribe").operation("draft_soap")
     steps = [
         ael.Step(ref.component("scribe").operation("draft_soap")) { action = "Transcribe audio and draft the SOAP note; discard the audio." }
-        ael.Step(ref.component("web_app").operation("review_and_save_soap")) { action = "Doctor reviews, corrects, and approves or discards the draft." }
+        ael.Step(ref.component("api_server").operation("review_and_save_soap")) { action = "Doctor reviews, corrects, and approves or discards the draft." }
     ]
     title = "Scribe review flow"
     statement = "Audio becomes a SOAP draft first and a stored Composition only after explicit doctor approval."
@@ -400,7 +418,7 @@ ael.Flow("scribe_review_flow") {
 
 ael.Flow("encounter_bundle_flow") {
     mode = "pipeline"
-    trigger = ref.component("web_app").operation("serve_fhir_request")
+    trigger = ref.component("api_server").operation("serve_fhir_request")
     steps = [
         ael.Step(ref.component("fhir_core").operation("validate_resource")) { action = "Validate every resource in the transaction Bundle." }
         ael.Step(ref.component("data_layer").operation("persist_validated_resource")) { action = "Persist the whole visit in one transaction, or none of it." }
@@ -429,7 +447,7 @@ ael.Decision("human_in_the_loop_scribe") {
     title = "Human in the loop scribe"
     statement = "The AI scribe only drafts; a doctor approves every SOAP note before it becomes part of the record."
     rationale = "Clinical documentation carries accountability, so an unreviewed model output must never write the medical record."
-    governs = [ref.component("scribe"), ref.component("web_app")]
+    governs = [ref.component("scribe"), ref.component("api_server"), ref.component("web_app")]
     motivated_by = [ref.invariant("human_review_before_soap_saved")]
     rejected_alternatives = {
         auto_save_soap = "Saving model output directly risks wrong diagnoses entering the record unnoticed."
@@ -440,10 +458,21 @@ ael.Decision("session_rbac_without_external_auth") {
     title = "Session RBAC, no external auth"
     statement = "The MVP uses first-party session authentication with doctor, nurse, and admin roles instead of an external auth service."
     rationale = "The demo needs role checks and audit attribution, not a production identity platform."
-    governs = [ref.component("web_app")]
+    governs = [ref.component("api_server")]
     motivated_by = [ref.requirement("rbac_and_audit")]
     rejected_alternatives = {
         external_auth_service = "Adds cost and setup for identity features the portfolio MVP does not demonstrate."
+    }
+}
+
+
+ael.Decision("bun_hono_react_vite_stack") {
+    title = "Bun Hono React Vite stack"
+    statement = "The API runs on Bun with Hono and the web app is a React single-page app built by Vite."
+    rationale = "A separate API server keeps the FHIR boundary, RBAC, and audit in one auditable backend while the SPA stays a thin client."
+    governs = [ref.component("api_server"), ref.component("web_app")]
+    rejected_alternatives = {
+        nextjs_fullstack = "One Next.js app blurred the API and UI boundary that the audit and RBAC invariants depend on."
     }
 }
 
@@ -468,9 +497,14 @@ impl.Bind(ref.component("scribe")) {
     code = [impl.symbol("validateSoapDraft")]
 }
 
+impl.Bind(ref.component("api_server")) {
+    owns = [impl.glob("apps/api/src/**")]
+    code = [impl.symbol("createPatient")]
+}
+
 impl.Bind(ref.component("web_app")) {
     owns = [impl.glob("apps/web/src/**")]
-    code = [impl.symbol("createPatient")]
+    code = [impl.symbol("App")]
 }
 
 impl.Bind(ref.component("fhir_core").operation("validate_resource")) {
