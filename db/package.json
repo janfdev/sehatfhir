@@ -1,0 +1,1 @@
+{"dependencies":{"@sehatfhir/fhir":"*","drizzle-orm":"^0.44.0","pg":"^8.16.0"},"devDependencies":{"@types/pg":"^8.15.0","drizzle-kit":"^0.31.0"},"exports":{".":"./src/index.ts","./schema":"./src/schema.ts"},"name":"@sehatfhir/db","private":true,"type":"module","version":"0.1.0"}

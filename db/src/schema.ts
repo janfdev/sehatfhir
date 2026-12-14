@@ -1,0 +1,50 @@
+import {
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Storage model (decision: store_fhir_json_with_indexes in .ael/system.k).
+ * Each validated FHIR resource is stored as JSON, with a few index columns
+ * extracted for search. The Postgres adapter is not wired yet; the local
+ * scaffold runs on InMemoryFhirRepository with the same contract.
+ */
+export const fhirResources = pgTable(
+  "fhir_resources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id").notNull(),
+    patientId: text("patient_id"),
+    encounterId: text("encounter_id"),
+    code: text("code"),
+    resource: jsonb("resource").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("fhir_resources_type_id_idx").on(table.resourceType, table.resourceId),
+    index("fhir_resources_patient_idx").on(table.patientId),
+    index("fhir_resources_encounter_idx").on(table.encounterId),
+  ],
+);
+
+export const auditLog = pgTable("audit_log", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  actor: text("actor").notNull(),
+  role: text("role").notNull(),
+  action: text("action").notNull(),
+  resourceType: text("resource_type").notNull(),
+  resourceId: text("resource_id"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

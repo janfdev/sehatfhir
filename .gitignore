@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+.env
+.env.local
+*.log
+*.tsbuildinfo
+.DS_Store
+# Internal planning notes (kept local, not published)
+spek-sehatfhir.md
+AEL-uji-coba.md

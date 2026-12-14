@@ -1,0 +1,1 @@
+{"dependencies":{"@sehatfhir/fhir":"*"},"exports":{".":"./src/index.ts"},"name":"@sehatfhir/scribe","private":true,"type":"module","version":"0.1.0"}

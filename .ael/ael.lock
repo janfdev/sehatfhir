@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "invariant.every_record_access_audited": {
+      "verifier_symbols": {
+        "apps::web::src::lib::fhir-service.test::fhir_service::audits_patient_creation_and_reads": {
+          "file": "apps/web/src/lib/fhir-service.test.ts",
+          "body_hash": "d4b300794c06e79b41605c26a64f977e3af281f6485d3a674e0d89b80a79ba92"
+        }
+      }
+    },
+    "invariant.pure_fhir_responses": {
+      "verifier_symbols": {
+        "apps::web::src::lib::fhir-service.test::fhir_service::returns_a_pure_fhir_patient_without_an_envelope": {
+          "file": "apps/web/src/lib/fhir-service.test.ts",
+          "body_hash": "ae99327d5e455e59a8a3ea5c9965b1acfb68ad185e8b6c52dbded73677539b16"
+        }
+      }
+    },
+    "invariant.validated_before_storage": {
+      "verifier_symbols": {
+        "db::src::repository.test::fhir_repository::rejects_invalid_patient_before_storage": {
+          "file": "db/src/repository.test.ts",
+          "body_hash": "f3e2124a88184d38bd291194d8c3b8d7a01903cbdfd9e66a5c97e00ab58efda6"
+        }
+      }
+    },
+    "component.data_layer": {
+      "signatures": {
+        "db::src::repository::InMemoryFhirRepository": {
+          "file": "db/src/repository.ts",
+          "signature_hash": "d9712c91270c985582fee41a705668b01c01e6911f54a0fdd52bb9fb90322ad5"
+        }
+      }
+    },
+    "component.fhir_core": {
+      "signatures": {
+        "packages::fhir::src::validate::validateResource": {
+          "file": "packages/fhir/src/validate.ts",
+          "signature_hash": "b1793b68d5d52cb30b9a611b00abfd8f18d06797878a6930fe4a193c4451c316"
+        }
+      }
+    },
+    "component.scribe": {
+      "signatures": {
+        "packages::scribe::src::validateSoapDraft": {
+          "file": "packages/scribe/src/index.ts",
+          "signature_hash": "380460e8a650fa1f555ce92b7fb314db3770975387a04e3c618a13ffd666dbc9"
+        }
+      }
+    },
+    "component.web_app": {
+      "signatures": {
+        "apps::web::src::lib::fhir-service::createPatient": {
+          "file": "apps/web/src/lib/fhir-service.ts",
+          "signature_hash": "0ab3c5df47fc490d2d66a911aa1ab8b5bbccf6878b8d7f1897cd568508aef01e"
+        }
+      }
+    },
+    "operation.data_layer::append_audit_entry": {
+      "signatures": {
+        "db::src::repository::InMemoryFhirRepository::appendAudit": {
+          "file": "db/src/repository.ts",
+          "signature_hash": "20f4596b3db3e0e9bf0c428612b21a2c108ce2d39a8843d51c6e1dd10eb0146e"
+        }
+      }
+    },
+    "operation.data_layer::persist_validated_resource": {
+      "signatures": {
+        "db::src::repository::InMemoryFhirRepository::create": {
+          "file": "db/src/repository.ts",
+          "signature_hash": "ba4b666e71b006477bca86b96921945ae44322b6fa0dcf7541da1899bf272127"
+        }
+      }
+    },
+    "operation.fhir_core::validate_resource": {
+      "signatures": {
+        "packages::fhir::src::validate::validateResource": {
+          "file": "packages/fhir/src/validate.ts",
+          "signature_hash": "b1793b68d5d52cb30b9a611b00abfd8f18d06797878a6930fe4a193c4451c316"
+        }
+      }
+    }
+  }
+}
