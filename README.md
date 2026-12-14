@@ -1,5 +1,7 @@
 # SehatFHIR
 
+[![CI](https://github.com/janfdev/sehatfhir/actions/workflows/ci.yml/badge.svg)](https://github.com/janfdev/sehatfhir/actions/workflows/ci.yml)
+
 Mini-EMR klinik berbasis **HL7 FHIR R4** + AI Clinical Scribe. Proyek
 portofolio (demo, semua data fiktif) yang menggabungkan sistem rekam medis
 dan asisten AI dokumentasi klinis.

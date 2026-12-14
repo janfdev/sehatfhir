@@ -1,0 +1,4 @@
+# Architecture spec and CI changes need owner review: an agent must not
+# quietly weaken the rules it is checked against.
+/.ael/ @janfdev
+/.github/ @janfdev
