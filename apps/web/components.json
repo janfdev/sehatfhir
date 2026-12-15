@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/index.css",
+    "baseColor": "slate",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "iconLibrary": "lucide",
+  "registries": {
+    "@hairline": "https://hairlineui.com/r/{name}.json",
+    "@hairline-pro": {
+      "url": "https://hairlineui.com/r/pro/{name}.json",
+      "headers": {
+        "Authorization": "Bearer ${HAIRLINE_PRO_TOKEN}"
+      }
+    }
+  }
+}

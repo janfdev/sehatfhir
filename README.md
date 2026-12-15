@@ -11,6 +11,9 @@ Status: scaffold lokal Milestone 1. Arsitektur dikunci sebagai spek AEL
 [`.ael/system.k`](.ael/system.k) — batas komponen dan invariant klinisnya
 diperiksa mesin dengan `ael check`, bukan sekadar dokumen.
 
+Dokumen proyek: [AGENTS.md](AGENTS.md) · [PRD.md](PRD.md) ·
+[TRD.md](TRD.md) · [DESIGN.md](DESIGN.md)
+
 ## Struktur
 
 ```

@@ -1,0 +1,84 @@
+# DESIGN.md — SehatFHIR
+
+Panduan desain antarmuka SehatFHIR. Dokumen terkait: [AGENTS.md](AGENTS.md),
+[PRD.md](PRD.md), [TRD.md](TRD.md).
+
+## 1. Arah desain
+
+Klinis, tenang, dan tepercaya: permukaan terang, aksen teal medis,
+tipografi bersih, banyak ruang napas. Antarmuka harus terasa seperti alat
+kerja tenaga kesehatan — cepat dipindai, tidak ramai — bukan landing page
+startup yang berteriak. Landing page demo boleh lebih ekspresif, tetapi
+tetap satu bahasa visual dengan dashboard.
+
+Kata kunci: **bersih, presisi, manusiawi**. Data FHIR yang teknis
+ditampilkan apa adanya (mono untuk kode/endpoint), sementara bahasa UI
+tetap Bahasa Indonesia yang ramah.
+
+## 2. Fondasi
+
+- **Framework UI:** React + Vite, Tailwind CSS 4.
+- **Komponen:** shadcn/ui + Hairline UI, diinstall lewat CLI shadcn ke
+  `apps/web` (`bunx --bun shadcn@latest add @hairline/<nama>`; blok Pro
+  lewat `@hairline-pro/<nama>`).
+- **Hero landing:** Hairline Pro **Autoscale Hero**
+  (`@hairline-pro/autoscale-hero`) sebagai hero utama landing page —
+  tipografi besar yang menskala mengikuti lebar kontainer, diisi judul
+  SehatFHIR dan CTA ke demo API/dashboard.
+- **Ikon:** Lucide (bawaan shadcn) untuk UI klinis; jangan mencampur
+  beberapa set ikon dalam satu layar.
+
+## 3. Warna
+
+| Token | Nilai | Pakai untuk |
+| --- | --- | --- |
+| Background | slate-50 / putih | Latar halaman dan kartu |
+| Teks utama | slate-900 | Judul dan isi |
+| Teks sekunder | slate-600 / slate-500 | Paragraf pendukung, caption |
+| Aksen primer | teal-700 | Label, CTA, status aktif, tautan |
+| Garis | slate-200 | Border kartu dan pemisah |
+| Sukses | emerald-600 | Status sehat/selesai, indikator aktif |
+| Peringatan | amber-600 | Perlu review (mis. draf SOAP menunggu dokter) |
+| Bahaya | red-600 | Error validasi, aksi destruktif |
+
+Aturan: teal adalah satu-satunya warna merek; warna status hanya untuk
+makna status, bukan dekorasi. Kontras teks minimal WCAG AA.
+
+## 4. Tipografi
+
+- **UI/isi:** sans sistem (Inter bila dimuat) — judul tebal, tracking
+  rapat untuk heading besar.
+- **Kode & data FHIR:** mono untuk endpoint, ID resource, kode ICD-10,
+  dan JSON.
+- Skala: hero memakai Autoscale Hero (fluid), H1 36–48px, H2 24–30px,
+  isi 16px, caption 14px. Jangan memakai ukuran di bawah 12px untuk
+  informasi klinis.
+
+## 5. Komponen dan pola
+
+- **Kartu:** putih, border slate-200, radius xl, bayangan sangat halus.
+- **Form EMR:** label jelas di atas field, error validasi FHIR ditampilkan
+  sebagai pesan manusiawi dari `OperationOutcome`, bukan JSON mentah.
+- **Draf SOAP:** selalu diberi penanda visual "Draf AI — menunggu review
+  dokter" (amber) sampai disetujui; tidak pernah tampil seperti catatan
+  final.
+- **Status pasien/kunjungan:** badge kecil dengan warna status di atas.
+- **Tabel daftar pasien:** baris lega, kolom kunci (nama, ID, kunjungan
+  terakhir), pencarian nama/identifier sesuai API.
+- **Keadaan kosong/loading/error:** selalu ada; jangan layar putih diam.
+
+## 6. Aksesibilitas
+
+- Semua kontrol bisa dijangkau keyboard dengan fokus terlihat.
+- Label form terhubung ke field; ikon dekoratif `aria-hidden`.
+- Animasi menghormati `prefers-reduced-motion` (termasuk hero).
+- Target sentuh minimal 40px untuk aksi utama.
+
+## 7. Yang dihindari
+
+- Gradien mencolok, glassmorphism berat, atau animasi yang mengganggu
+  pembacaan data klinis.
+- Mengklaim status yang belum ada di UI (mis. badge "RBAC aktif" sebelum
+  RBAC dibangun, atau label kepatuhan regulasi).
+- Menampilkan data seolah pasien asli: label demo/data dummy tetap ada di
+  landing dan footer.
