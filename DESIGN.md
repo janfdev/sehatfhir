@@ -21,10 +21,12 @@ tetap Bahasa Indonesia yang ramah.
 - **Komponen:** shadcn/ui + Hairline UI, diinstall lewat CLI shadcn ke
   `apps/web` (`bunx --bun shadcn@latest add @hairline/<nama>`; blok Pro
   lewat `@hairline-pro/<nama>`).
-- **Hero landing:** Hairline Pro **Autoscale Hero**
-  (`@hairline-pro/autoscale-hero`) sebagai hero utama landing page —
-  tipografi besar yang menskala mengikuti lebar kontainer, diisi judul
-  SehatFHIR dan CTA ke demo API/dashboard.
+- **Hero landing:** saat ini hero sederhana buatan sendiri (judul besar +
+  CTA ke demo API/dashboard). Hairline Pro **Autoscale Hero**
+  (`@hairline-pro/autoscale-hero`) sempat dipertimbangkan pada
+  15 Des 2026 tetapi dilewati karena butuh token All-Access; registry
+  `@hairline-pro` sudah terkonfigurasi di `components.json` bila nanti
+  mau dipasang.
 - **Ikon:** Lucide (bawaan shadcn) untuk UI klinis; jangan mencampur
   beberapa set ikon dalam satu layar.
 
