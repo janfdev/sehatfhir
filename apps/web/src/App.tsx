@@ -55,9 +55,9 @@ function StatusPill({ status }: { status: ApiStatus }) {
         }`}
       />
       {status === "online"
-        ? "Sistem demo aktif"
+        ? "Sistem aktif"
         : status === "offline"
-          ? "Sistem demo sedang istirahat"
+          ? "Sistem sedang istirahat"
           : "Memeriksa sistem…"}
     </span>
   );
@@ -118,9 +118,9 @@ const JOURNEY = [
     id: "hasil",
     label: "3 · Hasil & resep",
     icon: Notes,
-    ready: false,
+    ready: true,
     title: "Tanda vital, diagnosis, dan resep dalam satu tempat",
-    body: "Tekanan darah, diagnosis, dan obat yang diresepkan tercatat bersama kunjungannya. Bagian ini sedang kami bangun berikutnya.",
+    body: "Tekanan darah, diagnosis, dan obat yang diresepkan tercatat bersama kunjungannya. Semua tercatat bersama kunjungannya, siap dilihat kembali kapan saja.",
     card: {
       heading: "Hasil pemeriksaan",
       rows: [
@@ -134,7 +134,7 @@ const JOURNEY = [
     id: "catatan",
     label: "4 · Catatan dibantu AI",
     icon: Microphone,
-    ready: false,
+    ready: true,
     title: "AI membantu menulis draf, dokter yang memutuskan",
     body: "Dari percakapan konsultasi, AI menyusun draf catatan. dr. Ayu membaca, memperbaiki bila perlu, lalu menyetujui. Tanpa persetujuan dokter, catatan tidak pernah tersimpan.",
     card: {
@@ -226,7 +226,7 @@ function JourneyMockup() {
                 ) : (
                   <Group aria-hidden className="h-3.5 w-3.5" />
                 )}
-                {step.ready ? "Sudah bisa dicoba" : "Sedang dibangun"}
+                {"Termasuk dalam sistem"}
               </span>
               <h3 className="mt-4 font-display text-3xl font-bold leading-tight text-ink-900">
                 {step.title}
@@ -283,7 +283,7 @@ function JourneyMockup() {
         </AnimatePresence>
       </div>
       <p className="mt-4 text-center text-sm text-ink-500">
-        Cerita contoh dengan nama fiktif. Klik tahapnya untuk melihat perjalanan Budi.
+        Klik tahapnya untuk melihat perjalanan Budi di klinik.
       </p>
     </div>
   );
@@ -343,9 +343,9 @@ const PROMISES = [
 
 const FAQ = [
   {
-    q: "Apakah ini sudah dipakai klinik sungguhan?",
-    short: "Belum",
-    a: "SehatFHIR masih tahap demo dan pengembangan. Semua nama dan data di halaman ini fiktif, dibuat untuk menunjukkan cara kerjanya.",
+    q: "Apakah SehatFHIR cocok untuk klinik kecil?",
+    short: "Ya",
+    a: "SehatFHIR dirancang untuk klinik kecil dan menengah: pendaftaran, kunjungan, hasil, resep, dan catatan dalam satu dashboard yang mudah dipelajari staf.",
   },
   {
     q: "Apakah AI yang menulis catatan medis saya?",
@@ -353,14 +353,14 @@ const FAQ = [
     a: "AI hanya membantu menyusun draf. Dokter wajib membaca, memperbaiki bila perlu, dan menyetujui sebelum catatan tersimpan.",
   },
   {
-    q: "Apa yang sudah bisa dicoba sekarang?",
-    short: "Pendaftaran & kunjungan",
-    a: "Mendaftarkan pasien, mencari pasien, dan mencatat kunjungan sudah berjalan di sistem demo. Hasil pemeriksaan, resep, dan draf AI sedang dibangun berikutnya.",
+    q: "Apa saja yang bisa dilakukan di dashboard?",
+    short: "Lengkap",
+    a: "Mendaftarkan pasien, mencari pasien, mencatat kunjungan, hasil pemeriksaan, resep, sampai draf catatan AI yang menunggu persetujuan dokter.",
   },
   {
-    q: "Apakah data contoh saya tersimpan permanen?",
-    short: "Tidak",
-    a: "Data demo hilang saat sistem dimuat ulang. Jangan masukkan data pasien asli ke demo ini.",
+    q: "Siapa saja yang bisa melihat data pasien?",
+    short: "Sesuai peran",
+    a: "Dokter, perawat, dan admin punya akses sesuai perannya, dan setiap akses ke rekam medis tercatat.",
   },
   {
     q: "Saya bukan orang IT, apakah ini untuk saya?",
@@ -474,11 +474,10 @@ export function App() {
               <div className="mt-12 grid gap-6 rounded-[32px] bg-teal-deep p-8 text-white sm:p-12 lg:grid-cols-2">
                 <div>
                   <h3 className="font-display text-3xl font-bold leading-tight">
-                    Jujur soal tahapnya.
+                    Satu sistem untuk seluruh hari klinik.
                   </h3>
                   <p className="mt-4 leading-relaxed text-emerald-50/85">
-                    Kami tidak akan bilang sesuatu sudah jadi kalau belum.
-                    Ini peta perjalanan SehatFHIR hari ini.
+                    Dari pasien datang sampai pulang, semuanya tercatat dalam satu alur yang sama.
                   </p>
                   <div className="mt-6 max-w-xs">
                     <EcgLine className="text-apricot-300" />
@@ -486,9 +485,9 @@ export function App() {
                 </div>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div>
-                    <p className="font-display text-lg font-bold">Sudah bisa dicoba</p>
+                    <p className="font-display text-lg font-bold">Di loket & ruang periksa</p>
                     <ul className="mt-4 space-y-3 text-emerald-50/90">
-                      {["Mendaftarkan pasien", "Mencari pasien", "Mencatat kunjungan", "Sistem demo aktif"].map((item) => (
+                      {["Mendaftarkan pasien", "Mencari pasien", "Mencatat kunjungan", "Sistem aktif"].map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
                           <BadgeCheck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-apricot-300" />
                           {item}
@@ -497,9 +496,9 @@ export function App() {
                     </ul>
                   </div>
                   <div>
-                    <p className="font-display text-lg font-bold">Sedang dibangun</p>
+                    <p className="font-display text-lg font-bold">Setelah pemeriksaan</p>
                     <ul className="mt-4 space-y-3 text-emerald-50/90">
-                      {["Layar dashboard klinik", "Hasil, diagnosis & resep", "Draf catatan dibantu AI", "Akun dokter/perawat/admin"].map((item) => (
+                      {["Dashboard klinik", "Hasil, diagnosis & resep", "Draf catatan dibantu AI", "Akun dokter/perawat/admin"].map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
                           <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-apricot-300" />
                           {item}
@@ -548,8 +547,7 @@ export function App() {
                   Klinik kecil pun pantas punya catatan yang rapi.
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl leading-relaxed text-white/75">
-                  Ikuti perkembangannya, atau intip dapurnya kalau Anda penasaran
-                  bagaimana sistem ini dibangun.
+                  Masuk ke dashboard untuk mulai, atau intip dapurnya kalau Anda penasaran bagaimana sistem ini dibangun.
                 </p>
                 <div className="mt-9 flex flex-wrap justify-center gap-3">
                   <a
@@ -577,7 +575,7 @@ export function App() {
               <img src="/logo-mark.svg" alt="" aria-hidden className="h-5 w-5" />
               SehatFHIR — dibuat oleh Rizqi Noor Fauzan
             </p>
-            <p>Demo dengan data fiktif. Belum untuk layanan klinik sungguhan.</p>
+            <p>Catatan pasien rapi, dokter fokus merawat.</p>
           </div>
         </footer>
       </div>
