@@ -84,3 +84,31 @@ makna status, bukan dekorasi. Kontras teks minimal WCAG AA.
   RBAC dibangun, atau label kepatuhan regulasi).
 - Menampilkan data seolah pasien asli: label demo/data dummy tetap ada di
   landing dan footer.
+
+## 8. Rujukan design system & visual (1 Jan 2027)
+
+Landing page dibangun dari kombinasi rujukan tepercaya, bukan meniru merek:
+
+- **shadcn/ui** (ui.shadcn.com) — fondasi komponen/token yang sudah
+  terkonfigurasi di `apps/web` (CSS variables, Tailwind, Radix): token
+  warna/radius satu tempat, komponen dimiliki sendiri.
+- **NHS Design System** (service-manual.nhs.uk/design-system) — prinsip
+  layanan kesehatan: bahasa polos untuk pengguna yang sedang cemas,
+  aksesibilitas WCAG AA sebagai lantai, spacing kelipatan 8px, pola
+  status yang tidak mengandalkan warna saja. Identitas visual NHS
+  (biru institusional) tidak ditiru; yang diambil polanya.
+- **Motion for React** (motion.dev) — animasi deklaratif: reveal saat
+  scroll (`whileInView`, sekali), garis ECG, dan pemindaian ilustrasi.
+  `MotionConfig reducedMotion="user"` menghormati
+  `prefers-reduced-motion`.
+- **DiceBear** (dicebear.com) — avatar ilustrasi gaya `lorelei` untuk
+  dokter/pasien/perawat fiktif di hero konsultasi. SVG diunduh dan
+  disimpan lokal di `apps/web/public/avatars/` agar halaman tidak
+  bergantung API eksternal saat runtime.
+- **unDraw** (undraw.co/license) — dipertimbangkan untuk ilustrasi
+  adegan; lisensinya mengizinkan pemakaian komersial tanpa atribusi,
+  tetapi ilustrasi gedung klinik akhirnya digambar sebagai SVG sendiri
+  agar satu bahasa visual dengan token teal/slate.
+
+Aturan tetap: ilustrasi diberi label ilustrasi/data contoh, tidak pernah
+menyamar sebagai tangkapan layar produk atau data pasien asli.
