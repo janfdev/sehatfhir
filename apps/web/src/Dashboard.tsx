@@ -87,6 +87,49 @@ function CountUp({ value }: { value: number }) {
 
 type ScribePhase = "idle" | "listening" | "drafting" | "review" | "approved";
 
+
+const HOURS = [
+  ["07", 2], ["08", 6], ["09", 9], ["10", 7], ["11", 5],
+  ["13", 4], ["14", 8], ["15", 6], ["16", 3], ["17", 2],
+] as const;
+
+function VisitChart() {
+  const max = Math.max(...HOURS.map(([, v]) => v));
+  return (
+    <section className="mt-6 border-2 border-ink-900 bg-white p-6 shadow-[5px_5px_0_0_#21313a]">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl font-bold">Kunjungan per jam</h2>
+        <p className="text-sm text-ink-500">Puncak pukul 09.00 — antrean paling panjang sebelum jam sepuluh.</p>
+      </div>
+      <div className="mt-6 flex h-40 items-end gap-2 sm:gap-3">
+        {HOURS.map(([hour, value], i) => (
+          <div key={hour} className="flex flex-1 flex-col items-center gap-2">
+            <span className="text-xs font-bold tabular-nums">{value}</span>
+            <motion.div
+              initial={{ height: 0 }}
+              whileInView={{ height: `${(value / max) * 100}%` }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
+              className={`w-full ${value === max ? "bg-coral-500" : "bg-teal-deep"}`}
+            />
+            <span className="text-xs font-medium text-ink-500">{hour}.00</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const NAV = [
+  ["Hari ini", true],
+  ["Antrean", false],
+  ["Pasien", false],
+  ["Ruang periksa", false],
+  ["Resep", false],
+  ["Laporan", false],
+  ["Pengaturan", false],
+] as const;
+
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [encounters, setEncounters] = useState<Encounter[]>([]);
@@ -215,7 +258,27 @@ export function Dashboard() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-6 py-8">
+      <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[220px_1fr]">
+        <aside className="hidden border-r border-ink-900/10 px-4 py-8 lg:block">
+          <p className="px-3 text-xs font-bold uppercase tracking-widest text-ink-500">Klinik dr. Ayu</p>
+          <nav className="mt-4 grid gap-1" aria-label="Menu dashboard">
+            {NAV.map(([label, active]) => (
+              <a
+                key={label}
+                href="#"
+                aria-current={active ? "page" : undefined}
+                className={`px-3 py-2.5 font-semibold ${active ? "bg-ink-900 text-white" : "text-ink-500 hover:bg-cream-100 hover:text-ink-900"}`}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="mt-8 border-2 border-ink-900 bg-apricot-300/40 p-4">
+            <p className="font-display font-bold">Daftar tunggu demo</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
+          </div>
+        </aside>
+      <main className="w-full px-6 py-8">
         <section className="grid gap-4 sm:grid-cols-3">
           {[
             [<Community key="i" className="h-6 w-6" />, encounters.length, "Pasien hari ini"],
@@ -231,6 +294,8 @@ export function Dashboard() {
             </div>
           ))}
         </section>
+
+        <VisitChart />
 
         <section aria-label="Papan antrean" className="mt-10">
           <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
@@ -416,6 +481,7 @@ export function Dashboard() {
           <span className="text-ink-500">Dibuat oleh Rizqi Noor Fauzan</span>
         </footer>
       </main>
+      </div>
     </div>
   );
 }

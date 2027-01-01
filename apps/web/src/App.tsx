@@ -323,7 +323,7 @@ function WaitlistForm({ dark = false }: { dark?: boolean }) {
         <input name="clinic" required placeholder="Nama klinik" aria-label="Nama klinik" className={input} />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input name="email" type="email" required placeholder="Email untuk undangan demo" aria-label="Email" className={input} />
+        <input name="email" type="email" required placeholder="Email Anda" aria-label="Email" className={input} />
         <button
           type="submit"
           disabled={state === "sending"}

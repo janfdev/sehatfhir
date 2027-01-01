@@ -229,3 +229,13 @@ kecil", headline penjelasan produk, dan dashboard hidup berputar empat
 adegan (antrean -> konsultasi voice -> draf AI -> stempel setuju),
 jeda saat hover, indikator adegan bisa diklik. Dashboard dan landing
 satu bahasa visual elegan yang sama.
+
+## 16. Waiting list + footer + shell dashboard (1 Jan 2027)
+
+CTA publik bukan lagi masuk dashboard: waiting list demo gratis
+(nama, klinik, email -> POST /api/waitlist, nomor urutan), dashboard
+privat pemilik akun. Footer modern gelap dengan ikon GitHub/LinkedIn,
+tanpa tautan source code. BagUI dashboard-analytics dicoba install:
+Pro, next/image + Lucide + gaya gelap generik, tidak dipakai apa adanya;
+struktur shell-nya (sidebar, statistik, panel grafik) diadaptasi ke
+bahasa visual SehatFHIR dengan grafik kunjungan per jam.

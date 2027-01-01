@@ -25,6 +25,7 @@
       "headers": {
         "Authorization": "Bearer ${HAIRLINE_PRO_TOKEN}"
       }
-    }
+    },
+    "@bagui": "https://www.bagui.pro/r/{name}.json"
   }
 }
