@@ -77,6 +77,23 @@ for (const type of [
   });
 }
 
+interface WaitlistEntry { name: string; clinic: string; email: string; at: string }
+const waitlist: WaitlistEntry[] = [];
+
+app.post("/api/waitlist", async (c) => {
+  const input = (await c.req.json().catch(() => null)) as Partial<WaitlistEntry> | null;
+  const name = input?.name?.trim() ?? "";
+  const clinic = input?.clinic?.trim() ?? "";
+  const email = input?.email?.trim().toLowerCase() ?? "";
+  if (!name || !clinic || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return c.json({ error: "Nama, nama klinik, dan email yang valid wajib diisi." }, 422);
+  }
+  if (!waitlist.some((entry) => entry.email === email)) {
+    waitlist.push({ name, clinic, email, at: new Date().toISOString() });
+  }
+  return c.json({ status: "terdaftar", position: waitlist.findIndex((e) => e.email === email) + 1 }, 201);
+});
+
 const port = Number(process.env.PORT ?? 3001);
 
 export default {

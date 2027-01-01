@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, Check } from "iconoir-react";
+import { ArrowRight, Check, Github, Linkedin } from "iconoir-react";
 import { FaqAccordion } from "./components/faq-accordion";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
@@ -76,9 +76,9 @@ const FAQ = [
     a: "AI hanya membantu menyusun draf. Dokter wajib membaca, memperbaiki bila perlu, dan menyetujui sebelum catatan tersimpan.",
   },
   {
-    q: "Apa saja yang bisa dilakukan di dashboard?",
-    short: "Lengkap",
-    a: "Mendaftarkan pasien, mencari pasien, mencatat kunjungan, hasil pemeriksaan, resep, sampai draf catatan AI yang menunggu persetujuan dokter.",
+    q: "Bagaimana cara mencoba SehatFHIR?",
+    short: "Daftar tunggu",
+    a: "Dashboard SehatFHIR bersifat privat untuk klinik yang sudah memiliki akun. Klinik yang ingin mencoba dapat masuk daftar tunggu demo gratis di halaman ini; undangan kami kirim bergiliran lewat email.",
   },
   {
     q: "Siapa saja yang bisa melihat data pasien?",
@@ -282,6 +282,69 @@ function LiveDashboard() {
   );
 }
 
+
+function WaitlistForm({ dark = false }: { dark?: boolean }) {
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [position, setPosition] = useState<number | null>(null);
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setState("sending");
+    const data = new FormData(event.currentTarget);
+    try {
+      const res = await fetch(`${API_URL}/api/waitlist`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          clinic: data.get("clinic"),
+          email: data.get("email"),
+        }),
+      });
+      if (!res.ok) throw new Error("invalid");
+      const body = await res.json();
+      setPosition(body.position ?? null);
+      setState("done");
+    } catch {
+      setState("error");
+    }
+  };
+  if (state === "done") {
+    return (
+      <p className={`border-2 p-5 font-semibold ${dark ? "border-white/40 bg-white/10 text-white" : "border-teal-deep bg-teal-soft text-teal-deep"}`}>
+        Terima kasih — Anda masuk daftar tunggu demo gratis{position ? ` di urutan ke-${position}` : ""}. Kami hubungi lewat email saat giliran klinik Anda tiba.
+      </p>
+    );
+  }
+  const input = `w-full border-2 px-4 py-3 font-medium outline-none focus:border-coral-500 ${dark ? "border-white/30 bg-white text-ink-900 placeholder:text-ink-500" : "border-ink-900/25 bg-white placeholder:text-ink-500"}`;
+  return (
+    <form onSubmit={submit} className="grid gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input name="name" required placeholder="Nama Anda" aria-label="Nama Anda" className={input} />
+        <input name="clinic" required placeholder="Nama klinik" aria-label="Nama klinik" className={input} />
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input name="email" type="email" required placeholder="Email untuk undangan demo" aria-label="Email" className={input} />
+        <button
+          type="submit"
+          disabled={state === "sending"}
+          className="shrink-0 bg-coral-500 px-6 py-3 font-bold text-white hover:bg-coral-600 disabled:opacity-60"
+        >
+          {state === "sending" ? "Mendaftarkan…" : "Minta demo gratis"}
+        </button>
+      </div>
+      {state === "error" ? (
+        <p className={`text-sm font-semibold ${dark ? "text-apricot-300" : "text-coral-600"}`}>
+          Belum berhasil terkirim. Periksa isian Anda, lalu coba lagi.
+        </p>
+      ) : (
+        <p className={`text-sm ${dark ? "text-emerald-50/75" : "text-ink-500"}`}>
+          Demo diberikan bergiliran untuk klinik yang mendaftar. Tanpa kartu kredit, tanpa kewajiban.
+        </p>
+      )}
+    </form>
+  );
+}
+
 export function App() {
   const apiStatus = useApiStatus();
   return (
@@ -298,8 +361,8 @@ export function App() {
                 <span aria-hidden className={`h-2 w-2 rounded-full ${apiStatus === "online" ? "bg-emerald-600" : apiStatus === "offline" ? "bg-red-500" : "bg-amber-400"}`} />
                 {apiStatus === "online" ? "Sistem aktif" : apiStatus === "offline" ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
               </p>
-              <a href="/dashboard" className="bg-ink-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-coral-600">
-                Masuk dashboard
+              <a href="#demo" className="bg-ink-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-coral-600">
+                Minta demo gratis
               </a>
             </div>
           </div>
@@ -325,8 +388,8 @@ export function App() {
                   SehatFHIR adalah dashboard klinik: antrean, pendaftaran, kunjungan, hasil, dan resep dalam satu riwayat. Saat dokter memeriksa pasien, AI mendengar konsultasinya dan menyusun draf catatan — dokter memeriksa, lalu menyetujui. Semua tersimpan sebagai rekam medis standar FHIR.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-6">
-                  <a href="/dashboard" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
-                    Masuk dashboard
+                  <a href="#demo" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
+                    Minta demo gratis
                     <ArrowRight aria-hidden className="h-4 w-4" />
                   </a>
                   <a href="#hari-ini" className="font-bold underline decoration-coral-500 decoration-2 underline-offset-4 hover:text-coral-600">
@@ -343,7 +406,7 @@ export function App() {
             >
               <LiveDashboard />
               <p className="mt-4 text-sm text-ink-500">
-                Adegan di atas adalah alur produknya: antrean bergerak, konsultasi ditranskrip, draf catatan tersusun, dokter menyetujui. Arahkan kursor untuk menjeda, klik garis bawah untuk berpindah adegan.
+                Inilah alur kerja SehatFHIR setiap hari: antrean bergerak, konsultasi ditranskrip, draf catatan tersusun, dokter menyetujui. Arahkan kursor untuk menjeda adegannya.
               </p>
             </motion.div>
           </section>
@@ -462,11 +525,11 @@ export function App() {
               </h2>
               <div>
                 <p className="leading-relaxed text-emerald-50/85">
-                  Antrean, ruang periksa, resep, dan catatan — satu layar untuk seluruh hari klinik Anda.
+                  SehatFHIR dibuka bergiliran lewat daftar tunggu, supaya setiap klinik didampingi saat mulai. Tinggalkan nama dan email Anda — undangan demo gratis kami kirim saat giliran Anda tiba.
                 </p>
-                <a href="/dashboard" className="mt-7 inline-block bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
-                  Masuk dashboard
-                </a>
+                <div id="demo" className="mt-7 scroll-mt-10">
+                  <WaitlistForm dark />
+                </div>
                 <div className="mt-10 rotate-[-1.5deg] bg-cream-50 p-5 text-ink-900 shadow-xl">
                   <p className="flex items-baseline justify-between border-b border-dotted border-ink-900/30 pb-2">
                     <span className="font-display font-bold uppercase tracking-wide">Resep</span>
@@ -496,23 +559,54 @@ export function App() {
           </section>
         </main>
 
-        <footer className="border-t border-ink-900/10">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8 text-sm text-ink-500">
-            <p className="flex items-center gap-2 font-semibold text-ink-900">
-              <img src="/logo-mark.svg" alt="" aria-hidden className="h-5 w-5" />
-              SehatFHIR — dibuat oleh Rizqi Noor Fauzan
-            </p>
-            <nav className="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
-              <a href="https://github.com/janfdev" className="underline underline-offset-4 hover:text-ink-900">
-                GitHub — janfdev
-              </a>
-              <a href="https://www.linkedin.com/in/rizqinoorfauzan/" className="underline underline-offset-4 hover:text-ink-900">
-                LinkedIn — Rizqi Noor Fauzan
-              </a>
-              <a href={REPO_URL} className="underline underline-offset-4 hover:text-ink-900">
-                Kode SehatFHIR
-              </a>
-            </nav>
+        <footer className="bg-ink-900 text-white">
+          <div className="mx-auto w-full max-w-6xl px-6 py-14">
+            <div className="grid gap-10 md:grid-cols-[1.3fr_0.7fr_0.7fr]">
+              <div>
+                <p className="flex items-center gap-2.5 font-display text-2xl font-bold tracking-tight">
+                  <img src="/logo-mark.svg" alt="" aria-hidden className="h-9 w-9" />
+                  SehatFHIR
+                </p>
+                <p className="mt-4 max-w-sm leading-relaxed text-white/70">
+                  Sistem catatan untuk klinik kecil. Dokter fokus merawat, AI menyusun drafnya, catatan tersimpan rapi dalam standar FHIR.
+                </p>
+                <div className="mt-6 flex gap-3">
+                  <a
+                    href="https://github.com/janfdev"
+                    aria-label="GitHub Rizqi Noor Fauzan"
+                    className="flex h-11 w-11 items-center justify-center border border-white/25 text-white transition hover:border-coral-500 hover:bg-coral-500"
+                  >
+                    <Github aria-hidden className="h-5 w-5" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/rizqinoorfauzan/"
+                    aria-label="LinkedIn Rizqi Noor Fauzan"
+                    className="flex h-11 w-11 items-center justify-center border border-white/25 text-white transition hover:border-coral-500 hover:bg-coral-500"
+                  >
+                    <Linkedin aria-hidden className="h-5 w-5" />
+                  </a>
+                </div>
+              </div>
+              <nav aria-label="Produk" className="grid content-start gap-3">
+                <p className="font-display font-bold uppercase tracking-widest text-white/50">Produk</p>
+                <a href="#hari-ini" className="font-medium text-white/85 hover:text-white">Satu hari di klinik</a>
+                <a href="#pertanyaan" className="font-medium text-white/85 hover:text-white">Pertanyaan umum</a>
+                <a href="#demo" className="font-medium text-white/85 hover:text-white">Daftar tunggu demo</a>
+              </nav>
+              <nav aria-label="Akses" className="grid content-start gap-3">
+                <p className="font-display font-bold uppercase tracking-widest text-white/50">Akses</p>
+                <p className="leading-relaxed text-white/70">
+                  Dashboard bersifat privat, hanya untuk klinik yang sudah memiliki akun.
+                </p>
+                <a href="/dashboard" className="font-medium text-white/85 underline decoration-coral-500 decoration-2 underline-offset-4 hover:text-white">
+                  Masuk untuk pemilik akun
+                </a>
+              </nav>
+            </div>
+            <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-6 text-sm text-white/60">
+              <p>© 2027 SehatFHIR — dibuat oleh Rizqi Noor Fauzan</p>
+              <p>Cirebon, Indonesia</p>
+            </div>
           </div>
         </footer>
       </div>

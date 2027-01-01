@@ -413,8 +413,7 @@ export function Dashboard() {
 
         <footer className="mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink-900/15 py-6 text-sm font-semibold">
           <a href="/" className="underline underline-offset-4">Kembali ke beranda</a>
-          <a href="https://github.com/janfdev" className="underline underline-offset-4">GitHub — janfdev</a>
-          <a href="https://www.linkedin.com/in/rizqinoorfauzan/" className="underline underline-offset-4">LinkedIn — Rizqi Noor Fauzan</a>
+          <span className="text-ink-500">Dibuat oleh Rizqi Noor Fauzan</span>
         </footer>
       </main>
     </div>
