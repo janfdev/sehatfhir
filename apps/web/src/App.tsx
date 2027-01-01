@@ -192,7 +192,7 @@ function LiveDashboard() {
           {stage === "antrean" ? "Antrean" : stage === "konsultasi" ? "Konsultasi" : stage === "catatan" ? "Draf AI" : "Disetujui"}
         </span>
       </figcaption>
-      <div className="grid min-h-[300px] gap-0 sm:grid-cols-[0.85fr_1.15fr]">
+      <div className="grid min-h-[260px] sm:min-h-[300px] gap-0 sm:grid-cols-[0.85fr_1.15fr]">
         <div className="border-b border-ink-900/10 p-5 sm:border-b-0 sm:border-r">
           <p className="text-xs font-bold uppercase tracking-widest text-ink-500">Antrean pagi ini</p>
           <div className="mt-3 grid gap-2.5">
@@ -351,7 +351,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-cream-50 font-sans text-ink-900">
         <header className="border-b border-ink-900/10">
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
             <a href="#" className="flex items-center gap-2.5 font-display text-[22px] font-bold tracking-tight">
               <img src="/logo-mark.svg" alt="" aria-hidden className="h-9 w-9" />
               SehatFHIR
@@ -375,7 +375,7 @@ export function App() {
                 <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-teal-deep">
                   Sistem penunjang untuk rumah sakit & klinik
                 </p>
-                <h1 className="mt-3 font-display text-[44px] font-bold leading-[1.0] tracking-tight sm:text-6xl">
+                <h1 className="mt-3 font-display text-[38px] font-bold leading-[1.02] sm:text-6xl tracking-tight sm:text-6xl">
                   Catatan klinik yang
                   <br />
                   tersusun sendiri.
