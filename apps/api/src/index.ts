@@ -23,7 +23,8 @@ app.get("/health/db", async (c) => {
     const patients = await repo.search("Patient", {});
     return c.json({ storage: storageMode, patients: patients.length });
   } catch (e) {
-    return c.json({ storage: storageMode, error: e instanceof Error ? e.message : String(e) }, 500);
+    const cause = e instanceof Error ? (e as { cause?: Error }).cause : undefined;
+    return c.json({ storage: storageMode, error: cause?.message ?? (e instanceof Error ? e.message : String(e)) }, 500);
   }
 });
 
