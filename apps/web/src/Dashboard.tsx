@@ -14,7 +14,7 @@ import {
 import { ApprovalCard } from "./components/approval-card";
 import { Toaster, toast } from "./components/toast-stack";
 import { KanbanBoard } from "./components/kanban-board";
-import { AppShell } from "./components/app-shell";
+import { AppShell, AppShellPage } from "./components/app-shell";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -341,7 +341,8 @@ export function Dashboard() {
         userMenu={[{ id: "keluar", label: "Keluar", onSelect: () => { localStorage.removeItem("sehatfhir-token"); localStorage.removeItem("sehatfhir-user"); setUser(null); } }]}
         primary={{ label: "Pasien baru", shortcut: "n", onSelect: () => setRegOpen(true) }}
       >
-      <main className="min-h-[calc(100dvh-73px)] w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <AppShellPage title={NAV.find((n) => n.view === view)?.label ?? "Dashboard"}>
+      <main className="w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <div>
           <h1 className="font-display text-3xl font-bold">{NAV.find((n) => n.view === view)?.label}</h1>
           <p className="mt-1 text-sm text-neutral-500">Masuk sebagai {user.name} · peran {user.role}</p>
@@ -677,6 +678,7 @@ export function Dashboard() {
           </section>
         ) : null}
       </main>
+      </AppShellPage>
       </AppShell>
 
       <AnimatePresence>
