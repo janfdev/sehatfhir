@@ -339,7 +339,7 @@ export function Dashboard() {
         workspace="klinik"
         user={{ name: user.name, detail: user.role }}
         userMenu={[{ id: "keluar", label: "Keluar", onSelect: () => { localStorage.removeItem("sehatfhir-token"); localStorage.removeItem("sehatfhir-user"); setUser(null); } }]}
-        primary={{ label: "Pasien baru", shortcut: "n", onSelect: () => setRegOpen(true) }}
+        primary={{ label: "Pasien baru", onSelect: () => setRegOpen(true) }}
       >
       <AppShellPage title={NAV.find((n) => n.view === view)?.label ?? "Dashboard"}>
       <main className="w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
