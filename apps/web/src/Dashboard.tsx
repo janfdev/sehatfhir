@@ -613,10 +613,6 @@ export function Dashboard() {
         </section>
 
         ) : null}
-        <footer className="mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-neutral-200/15 py-6 text-sm font-semibold">
-          <a href="/" className="underline underline-offset-4">Kembali ke beranda</a>
-          <span className="text-neutral-500">Dibuat oleh Rizqi Noor Fauzan</span>
-        </footer>
 
         {view === "resep" ? (
         <section aria-label="Antrean pengambilan obat" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
