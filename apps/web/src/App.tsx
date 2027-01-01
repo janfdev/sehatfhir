@@ -211,6 +211,45 @@ export function App() {
             <ParallaxCard />
           </section>
 
+
+          <section aria-label="Satu riwayat pasien" className="mx-auto w-full max-w-6xl px-6 pb-20">
+            <div className="border-y-2 border-ink-900 py-8">
+              <p className="font-display text-xl font-bold">
+                Satu riwayat, dari pintu masuk sampai pulang.
+              </p>
+              <ol className="relative mt-8 grid gap-8 sm:grid-cols-5 sm:gap-4">
+                <span aria-hidden className="absolute left-0 right-0 top-5 hidden h-0.5 bg-ink-900/15 sm:block" />
+                {[
+                  ["Pendaftaran", "Nama dikenali, antrean A-014"],
+                  ["Kunjungan", "Keluhan tercatat di ruang periksa"],
+                  ["Hasil", "Tensi, suhu, diagnosis"],
+                  ["Resep", "Obat dan aturan pakai jelas"],
+                  ["Catatan", "Draf AI, disetujui dokter"],
+                ].map(([stage, detail], i) => (
+                  <motion.li
+                    key={stage}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.6 }}
+                    transition={{ duration: 0.4, delay: i * 0.12, ease: "easeOut" }}
+                    className="relative"
+                  >
+                    <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-cream-50 font-display text-lg font-bold ring-2 ring-ink-900">
+                      {i + 1}
+                    </span>
+                    <p className="mt-4 font-display text-lg font-bold">{stage}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-500">{detail}</p>
+                    {i === 4 ? (
+                      <span className="mt-3 inline-block rotate-[-4deg] border-2 border-teal-deep px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-teal-deep">
+                        Disetujui
+                      </span>
+                    ) : null}
+                  </motion.li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
           <section id="hari-ini" className="border-y border-ink-900/10 bg-white">
             <div className="mx-auto w-full max-w-6xl px-6 py-20 lg:py-24">
               <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
