@@ -13,6 +13,7 @@ import {
 } from "iconoir-react";
 import { ApprovalCard } from "./components/approval-card";
 import { Toaster, toast } from "./components/toast-stack";
+import { KanbanBoard } from "./components/kanban-board";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -433,56 +434,35 @@ export function Dashboard() {
         {(view === "hari-ini" || view === "antrean") ? (
         <section aria-label="Papan antrean" className="mt-10">
           <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
-          <p className="mt-1 text-sm text-neutral-500">Klik kartu untuk membuka pasiennya. Tombolnya memindahkan antrean ke tahap berikutnya.</p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {STAGES.map((stage) => (
-              <div key={stage.key} className="rounded-2xl border border-neutral-200 bg-neutral-100/60 p-3">
-                <p className="px-1 pb-3 font-display font-bold uppercase tracking-wide">{stage.label}</p>
-                <div className="grid gap-3">
-                  <AnimatePresence>
-                    {encounters
-                      .filter((e) => e.status === stage.key)
-                      .map((enc) => {
-                        const pid = enc.subject?.reference?.replace("Patient/", "") ?? "";
-                        const patient = patientById.get(pid);
-                        return (
-                          <motion.article
-                            key={enc.id}
-                            layout
-                            initial={{ opacity: 0, y: 14 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.96 }}
-                            transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                            className={`cursor-pointer rounded-xl border bg-white p-4 shadow-sm ${selectedId === pid ? "border-teal-600 ring-1 ring-teal-600/30 shadow-sm" : "border-neutral-200"}`}
-                            onClick={() => setSelectedId(pid)}
-                          >
-                            <p className="flex items-baseline justify-between">
-                              <span className="font-display text-xl font-bold">{enc.queueNumber}</span>
-                              <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{patient?.identifier?.[0]?.value}</span>
-                            </p>
-                            <p className="mt-1 font-semibold">{patientName(patient)}</p>
-                            <p className="text-sm text-neutral-500">{enc.reasonCode?.[0]?.text}</p>
-                            {stage.action ? (
-                              <button
-                                type="button"
-                                onClick={(ev) => { ev.stopPropagation(); advance(enc); }}
-                                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800"
-                              >
-                                {stage.action} <ArrowRight className="h-4 w-4" />
-                              </button>
-                            ) : (
-                              <p className="mt-3 inline-block rotate-[-3deg] rounded-md border border-teal-700 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-teal-700">Selesai</p>
-                            )}
-                          </motion.article>
-                        );
-                      })}
-                  </AnimatePresence>
-                  {encounters.every((e) => e.status !== stage.key) ? (
-                    <p className="px-1 py-4 text-sm text-neutral-500">Tidak ada pasien di tahap ini.</p>
-                  ) : null}
-                </div>
-              </div>
-            ))}
+          <p className="mt-1 text-sm text-neutral-500">Seret kartu pasien ke tahap berikutnya — perubahan langsung tersimpan. Klik kartu untuk memilih pasien.</p>
+          <div className="mt-5 overflow-x-auto pb-2">
+            <KanbanBoard
+              label="Papan antrean pasien"
+              columns={STAGES.map((stage, i) => ({ id: stage.key, title: stage.label, tone: ((i % 5) + 1) as 1|2|3|4|5, done: stage.key === "finished" }))}
+              cards={encounters.filter((e) => STAGES.some((st) => st.key === e.status)).map((e) => ({ id: e.id, column: e.status, enc: e }))}
+              cardLabel={(card) => `${card.enc.queueNumber ?? ""} ${card.enc.subject?.display ?? "Pasien"}`}
+              onMove={async (card, to) => {
+                const r = await fetch(`${API}/api/queue/${card.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: to.id }) });
+                if (!r.ok) throw new Error("gagal menyimpan");
+                setEncounters((prev) => prev.map((e) => (e.id === card.id ? { ...e, status: to.id } : e)));
+                toast(`${card.enc.queueNumber} → ${to.title}`, { type: "success" });
+              }}
+              renderCard={(card) => {
+                const enc = card.enc;
+                const pid = enc.subject?.reference?.replace("Patient/", "") ?? "";
+                const patient = patientById.get(pid);
+                return (
+                  <div onClick={() => setSelectedId(pid)} className="cursor-pointer">
+                    <p className="flex items-baseline justify-between gap-2">
+                      <span className="font-display text-xl font-bold">{enc.queueNumber}</span>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{patient?.identifier?.[0]?.value}</span>
+                    </p>
+                    <p className="mt-1 font-semibold">{patientName(patient)}</p>
+                    <p className="text-sm text-neutral-500">{enc.reasonCode?.[0]?.text}</p>
+                  </div>
+                );
+              }}
+            />
           </div>
         </section>
 
