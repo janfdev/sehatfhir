@@ -595,3 +595,8 @@ ael.Decision("api_auth_gate") {
         ui_only_permissions = "Hiding menus does not stop direct API calls."
     }
 }
+
+ael.Requirement("report_export_activity") {
+    title = "Report export and activity chart"
+    statement = "Reports filter by date range and export to CSV per month; the activity chart switches between 7 and 30 days."
+}

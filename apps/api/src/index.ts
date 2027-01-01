@@ -266,3 +266,27 @@ app.post("/api/fhir/Bundle", async (c) => {
   }
   return c.json({ resourceType: "Bundle", type: "transaction-response", entry: saved }, 201, { "content-type": "application/fhir+json" });
 });
+
+// Reports: filter by date range + monthly CSV export; activity 7/30 days.
+function encounterDate(e: { period?: { start?: string } }): string {
+  return (e.period?.start ?? new Date().toISOString()).slice(0, 10);
+}
+app.get("/api/reports/activity", async (c) => {
+  const days = c.req.query("days") === "30" ? 30 : 7;
+  const encounters = (await searchClinical(repo, "Encounter")).body as { entry?: Array<{ resource: { period?: { start?: string } } }> };
+  const counts: Record<string, number> = {};
+  for (const e of encounters.entry ?? []) counts[encounterDate(e.resource)] = (counts[encounterDate(e.resource)] ?? 0) + 1;
+  const series = Array.from({ length: days }, (_, i) => {
+    const d = new Date(Date.now() - (days - 1 - i) * 86400000).toISOString().slice(0, 10);
+    return { date: d, visits: counts[d] ?? 0 };
+  });
+  return c.json({ days, series });
+});
+app.get("/api/reports/export", async (c) => {
+  const from = c.req.query("from") ?? "";
+  const to = c.req.query("to") ?? "9999-12-31";
+  const encounters = (await searchClinical(repo, "Encounter")).body as { entry?: Array<{ resource: { queueNumber?: string; status?: string; subject?: { display?: string }; reasonCode?: Array<{ text?: string }>; period?: { start?: string } } }> };
+  const rows = (encounters.entry ?? []).map((e) => e.resource).filter((e) => encounterDate(e) >= from && encounterDate(e) <= to);
+  const csv = ["tanggal,antrean,pasien,keluhan,status", ...rows.map((e) => [encounterDate(e), e.queueNumber ?? "", `"${(e.subject?.display ?? "").replaceAll('"', '""')}"`, `"${(e.reasonCode?.[0]?.text ?? "").replaceAll('"', '""')}"`, e.status ?? ""].join(","))].join("\n");
+  return new Response(csv, { headers: { "content-type": "text/csv", "content-disposition": `attachment; filename="laporan-sehatfhir-${from || "semua"}-${to}.csv"` } });
+});

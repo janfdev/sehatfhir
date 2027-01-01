@@ -154,6 +154,10 @@ export function Dashboard() {
     fetch(`${API}/api/stock`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStock(d.stock ?? [])).catch(() => {});
     fetch(`${API}/api/reports/summary`, { headers: authHeaders() }).then((r) => r.json()).then(setReport).catch(() => {});
   }, []);
+  const [activityDays, setActivityDays] = useState<7 | 30>(7);
+  const [activity, setActivity] = useState<Array<{date:string;visits:number}>>([]);
+  const [reportFrom, setReportFrom] = useState("");
+  const [reportTo, setReportTo] = useState("");
   const [waitlistRows, setWaitlistRows] = useState<Array<{name:string;clinic:string;email:string}>>([]);
   const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
     try { return JSON.parse(localStorage.getItem("sehatfhir-user") ?? "null"); } catch { return null; }
@@ -368,6 +372,27 @@ export function Dashboard() {
         <VisitChart />
         </>) : null}
 
+        
+        {(view === "hari-ini" || view === "laporan") ? (
+          <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-bold">Aktivitas kunjungan</h2>
+              <div className="flex gap-2">
+                {([7, 30] as const).map((d) => (
+                  <button key={d} type="button" onClick={() => setActivityDays(d)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${activityDays === d ? "bg-teal-700 text-white" : "bg-neutral-100 text-neutral-600"}`}>{d} hari</button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-5 flex h-36 items-end gap-1">
+              {activity.map((a) => (
+                <div key={a.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${a.date}: ${a.visits} kunjungan`}>
+                  <div className="w-full rounded-t-md bg-teal-600" style={{ height: `${Math.max(4, (a.visits / Math.max(1, ...activity.map((x) => x.visits))) * 100)}%` }} />
+                  <span className="text-[10px] text-neutral-400">{a.date.slice(8)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
         {view === "antrean" ? (
         <section aria-label="Papan antrean" className="mt-10">
           <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
@@ -582,6 +607,13 @@ export function Dashboard() {
         {view === "laporan" ? (
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl font-bold">Ringkasan operasional</h2>
+            
+            <div className="mt-5 flex flex-wrap items-end gap-3">
+              <label className="text-sm font-semibold">Dari tanggal<input type="date" value={reportFrom} onChange={(e) => setReportFrom(e.target.value)} className="mt-1 block rounded-lg border border-neutral-300 px-3 py-2" /></label>
+              <label className="text-sm font-semibold">Sampai tanggal<input type="date" value={reportTo} onChange={(e) => setReportTo(e.target.value)} className="mt-1 block rounded-lg border border-neutral-300 px-3 py-2" /></label>
+              <button type="button" onClick={async () => { const r = await fetch(`${API}/api/reports/export?from=${reportFrom}&to=${reportTo}`, { headers: authHeaders() }); const blob = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-sehatfhir-${reportFrom || "semua"}-${reportTo || "semua"}.csv`; a.click(); URL.revokeObjectURL(a.href); }} className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800">Export CSV</button>
+              <button type="button" onClick={() => { const now = new Date(); setReportFrom(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`); setReportTo(now.toISOString().slice(0, 10)); }} className="rounded-lg bg-neutral-100 px-4 py-2.5 font-bold text-neutral-700">Bulan ini</button>
+            </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{patients.length}</span><span className="block text-sm text-neutral-500">Pasien terdaftar</span></p>
               <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{meds.length}</span><span className="block text-sm text-neutral-500">Resep farmasi</span></p>
