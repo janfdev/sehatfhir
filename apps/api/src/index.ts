@@ -11,7 +11,8 @@ import { repo } from "./store";
 
 export const app = new Hono();
 
-app.use("/api/*", cors());
+// CORS on every route: the web app health-checks /health cross-origin.
+app.use("*", cors());
 
 app.get("/health", (c) => c.json({ status: "ok", service: "sehatfhir-api" }));
 

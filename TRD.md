@@ -122,7 +122,7 @@ dari repo yang sama (build pack Dockerfile, base directory `/`).
 
 | Resource | Dockerfile | Port container | Domain |
 | --- | --- | --- | --- |
-| BE `sehatfhir-api` | `/apps/api/Dockerfile` | 3001 | `api-sehatfhir.abyte.my.id` |
+| BE `sehatfhir-api` | `/apps/api/Dockerfile` | 3001 (host 3020) | `api-sehatfhir.abyte.my.id` |
 | FE `sehatfhir-web` | `/apps/web/Dockerfile` | 8080 | `sehatfhir.abyte.my.id` |
 
 - BE: image `oven/bun:1.4-alpine`, user non-root `bun`, healthcheck
