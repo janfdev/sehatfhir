@@ -121,9 +121,14 @@ function PatientCard() {
           <img src="/avatars/dokter-ayu.svg" alt="Ilustrasi dr. Ayu" className="h-11 w-11 bg-sky-soft ring-2 ring-white" />
           <img src="/avatars/perawat-sari.svg" alt="Ilustrasi Sari, perawat loket" className="h-11 w-11 bg-teal-soft ring-2 ring-white" />
         </div>
-        <p className="rotate-[-6deg] border-[2.5px] border-teal-deep px-3 py-1 font-display text-sm font-bold uppercase tracking-widest text-teal-deep">
+        <motion.p
+          initial={{ opacity: 0, scale: 1.6, rotate: -14 }}
+          animate={{ opacity: 1, scale: 1, rotate: -6 }}
+          transition={{ duration: 0.35, delay: 0.9, ease: "easeOut" }}
+          className="border-[2.5px] border-teal-deep px-3 py-1 font-display text-sm font-bold uppercase tracking-widest text-teal-deep"
+        >
           Disetujui dokter
-        </p>
+        </motion.p>
       </div>
     </figure>
   );
@@ -163,7 +168,7 @@ export function App() {
                 <span className="text-coral-500">yang sama dua kali.</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-500">
-                SehatFHIR adalah dashboard klinik tempat pendaftaran, kunjungan, hasil pemeriksaan, resep, dan catatan pasien tinggal dalam satu riwayat. AI membantu menyusun draf catatan — dokter yang menyetujuinya.
+                Dashboard klinik tempat pendaftaran, kunjungan, hasil, resep, dan catatan tinggal dalam satu riwayat. AI menyusun drafnya. Dokter yang menyetujuinya.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-6">
                 <a href="#hari-ini" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
@@ -190,10 +195,19 @@ export function App() {
                     klinik dr. Ayu.
                   </h2>
                   <p className="mt-5 max-w-sm leading-relaxed text-ink-500">
-                    Dua puluh empat menit dari Budi masuk sampai pulang. Begini rasanya ketika catatan klinik bekerja untuk orang-orang di dalamnya.
+                    Dari Budi masuk sampai pulang: dua puluh empat menit, tanpa satu pun formulir diisi dua kali.
                   </p>
                 </div>
-                <ol className="relative border-l-2 border-ink-900/15 pl-8 sm:pl-12">
+                <ol className="relative pl-8 sm:pl-12">
+                  <span aria-hidden className="absolute bottom-2 left-0 top-2 w-0.5 bg-ink-900/15" />
+                  <motion.span
+                    aria-hidden
+                    className="absolute bottom-2 left-0 top-2 w-0.5 origin-top bg-coral-500"
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 1.6, ease: "easeOut" }}
+                  />
                   {DAY.map((entry, i) => (
                     <motion.li
                       key={entry.time}
@@ -227,7 +241,7 @@ export function App() {
             </h2>
             <div className="mt-12">
               {[
-                ["Dokter", "Berhenti mengetik sambil memeriksa. Draf catatan menunggu di layar; Anda membaca, mengubah seperlunya, menyetujui. Keputusan medis tidak pernah diambil AI."],
+                ["Dokter", "Berhenti mengetik sambil memeriksa. Draf catatan sudah menunggu; Anda membaca, mengubah seperlunya, menyetujui. Keputusan medis tidak pernah diambil AI."],
                 ["Perawat & loket", "Antrean bergerak. Pasien lama dikenali dari nama, pasien baru didaftarkan sekali. Tidak ada lagi buku besar yang dicari-cari halamannya."],
                 ["Pemilik klinik", "Setiap kunjungan, resep, dan akses ke rekam medis tercatat dan bisa ditelusuri. Klinik kecil, tertibnya seperti rumah sakit besar."],
                 ["Pasien", "Tidak mengulang cerita yang sama di setiap kunjungan. Pulang dengan resep yang terbaca jelas dan riwayat yang tidak hilang."],
@@ -247,7 +261,7 @@ export function App() {
               </h2>
               <div>
                 <p className="leading-relaxed text-emerald-50/85">
-                  Masuk ke dashboard dan jalankan hari klinik Anda dari satu layar: antrean, ruang periksa, resep, catatan.
+                  Antrean, ruang periksa, resep, dan catatan — satu layar untuk seluruh hari klinik Anda.
                 </p>
                 <a href="#hari-ini" className="mt-7 inline-block bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
                   Masuk dashboard
