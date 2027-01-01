@@ -136,6 +136,7 @@ export function Dashboard() {
   const [encounters, setEncounters] = useState<Encounter[]>([]);
   const [selectedId, setSelectedId] = useState<string>("budi");
   const [online, setOnline] = useState<boolean | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [phase, setPhase] = useState<ScribePhase>("idle");
   const [lines, setLines] = useState(0);
   const [typed, setTyped] = useState(0);
@@ -247,10 +248,16 @@ export function Dashboard() {
       <Toaster position="bottom-right" />
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Buka menu" onClick={() => setMenuOpen(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white lg:hidden">
+              <span aria-hidden className="grid gap-1"><span className="block h-0.5 w-5 bg-neutral-900" /><span className="block h-0.5 w-5 bg-neutral-900" /><span className="block h-0.5 w-5 bg-neutral-900" /></span>
+            </button>
           <a href="/" className="flex items-center gap-2.5 font-display text-[22px] font-bold tracking-tight">
             <img src="/logo-mark.svg" alt="" aria-hidden className="h-9 w-9" />
             SehatFHIR
           </a>
+          </div>
           <p className="flex items-center gap-2 text-sm font-medium text-neutral-500">
             <span aria-hidden className={`h-2 w-2 rounded-full ${online ? "bg-emerald-600" : online === false ? "bg-red-500" : "bg-amber-400"}`} />
             {online ? "Sistem aktif" : online === false ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
@@ -259,6 +266,45 @@ export function Dashboard() {
         </div>
       </header>
 
+
+      <AnimatePresence>
+        {menuOpen ? (
+          <>
+            <motion.button type="button" aria-label="Tutup menu" onClick={() => setMenuOpen(false)}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-neutral-900/50 lg:hidden" />
+            <motion.aside
+              initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-white px-4 py-6 shadow-xl lg:hidden"
+            >
+              <div className="flex items-center justify-between px-2">
+                <p className="flex items-center gap-2 font-display text-lg font-bold">
+                  <img src="/logo-mark.svg" alt="" aria-hidden className="h-8 w-8" /> SehatFHIR
+                </p>
+                <button type="button" aria-label="Tutup menu" onClick={() => setMenuOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 text-lg font-bold">×</button>
+              </div>
+              <p className="mt-6 px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
+              <nav className="mt-3 grid gap-1" aria-label="Menu dashboard">
+                {NAV.map(([label, active], i) => {
+                  const Icon = NAV_ICONS[i];
+                  return (
+                    <a key={label} href="#" aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}
+                      className={`rounded-lg px-3 py-2.5 font-medium ${active ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100"}`}>
+                      <span className="flex items-center gap-2.5"><Icon className="h-5 w-5" />{label}</span>
+                    </a>
+                  );
+                })}
+              </nav>
+              <div className="mt-8 rounded-2xl border border-teal-100 bg-teal-50 p-4">
+                <p className="font-display font-bold">Daftar tunggu demo</p>
+                <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
+              </div>
+            </motion.aside>
+          </>
+        ) : null}
+      </AnimatePresence>
       <nav aria-label="Menu dashboard mobile" className="flex gap-2 overflow-x-auto border-b border-neutral-200 bg-white px-4 py-3 lg:hidden">
         {NAV.map(([label, active]) => (
           <a key={label} href="#" aria-current={active ? "page" : undefined}
