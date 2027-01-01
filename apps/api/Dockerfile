@@ -14,8 +14,9 @@ FROM oven/bun:1.4-alpine AS runtime
 ENV NODE_ENV=production
 ENV PORT=3001
 WORKDIR /app
-COPY --from=deps --chown=bun:bun /app/node_modules ./node_modules
-COPY --chown=bun:bun package.json bun.lock ./
+# Bun workspaces install deps per-workspace (apps/api/node_modules/hono),
+# so carry the whole deps tree, then overlay the source.
+COPY --from=deps --chown=bun:bun /app ./
 COPY --chown=bun:bun apps/api ./apps/api
 COPY --chown=bun:bun packages ./packages
 COPY --chown=bun:bun db ./db
