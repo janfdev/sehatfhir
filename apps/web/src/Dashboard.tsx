@@ -96,10 +96,10 @@ const HOURS = [
 function VisitChart() {
   const max = Math.max(...HOURS.map(([, v]) => v));
   return (
-    <section className="mt-6 border-2 border-ink-900 bg-white p-6 shadow-[5px_5px_0_0_#21313a]">
+    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl font-bold">Kunjungan per jam</h2>
-        <p className="text-sm text-ink-500">Puncak pukul 09.00 — antrean paling panjang sebelum jam sepuluh.</p>
+        <p className="text-sm text-neutral-500">Puncak pukul 09.00 — antrean paling panjang sebelum jam sepuluh.</p>
       </div>
       <div className="mt-6 flex h-40 items-end gap-2 sm:gap-3">
         {HOURS.map(([hour, value], i) => (
@@ -110,9 +110,9 @@ function VisitChart() {
               whileInView={{ height: `${(value / max) * 72}%` }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
-              className={`w-full ${value === max ? "bg-coral-500" : "bg-teal-deep"}`}
+              className={`w-full ${value === max ? "bg-teal-600" : "bg-teal-600"}`}
             />
-            <span className="text-xs font-medium text-ink-500">{hour}.00</span>
+            <span className="text-xs font-medium text-neutral-500">{hour}.00</span>
           </div>
         ))}
       </div>
@@ -129,6 +129,7 @@ const NAV = [
   ["Laporan", false],
   ["Pengaturan", false],
 ] as const;
+const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, BadgeCheck, Pause];
 
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -242,15 +243,15 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-cream-50 text-ink-900">
+    <div className="min-h-screen bg-neutral-50 text-neutral-900">
       <Toaster position="bottom-right" />
-      <header className="border-b-2 border-ink-900">
+      <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <a href="/" className="flex items-center gap-2.5 font-display text-[22px] font-bold tracking-tight">
             <img src="/logo-mark.svg" alt="" aria-hidden className="h-9 w-9" />
             SehatFHIR
           </a>
-          <p className="flex items-center gap-2 text-sm font-medium text-ink-500">
+          <p className="flex items-center gap-2 text-sm font-medium text-neutral-500">
             <span aria-hidden className={`h-2 w-2 rounded-full ${online ? "bg-emerald-600" : online === false ? "bg-red-500" : "bg-amber-400"}`} />
             {online ? "Sistem aktif" : online === false ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
             <span className="ml-4 font-display text-base font-bold text-ink-900">Selasa pagi, klinik dr. Ayu</span>
@@ -259,23 +260,26 @@ export function Dashboard() {
       </header>
 
       <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[220px_1fr]">
-        <aside className="sticky top-0 hidden h-screen overflow-y-auto border-r border-ink-900/10 px-4 py-8 lg:block">
-          <p className="px-3 text-xs font-bold uppercase tracking-widest text-ink-500">Klinik dr. Ayu</p>
+        <aside className="sticky top-0 hidden h-screen overflow-y-auto border-r border-neutral-200/10 px-4 py-8 lg:block">
+          <p className="px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
           <nav className="mt-4 grid gap-1" aria-label="Menu dashboard">
-            {NAV.map(([label, active]) => (
+            {NAV.map(([label, active], i) => {
+              const Icon = NAV_ICONS[i];
+              return (
               <a
                 key={label}
                 href="#"
                 aria-current={active ? "page" : undefined}
-                className={`px-3 py-2.5 font-semibold ${active ? "bg-ink-900 text-white" : "text-ink-500 hover:bg-cream-100 hover:text-ink-900"}`}
+                className={`rounded-lg px-3 py-2.5 font-medium ${active ? "bg-neutral-900 text-white" : "text-neutral-500 hover:bg-neutral-100 hover:text-ink-900"}`}
               >
-                {label}
+                <span className="flex items-center gap-2.5"><Icon className="h-4.5 w-4.5" />{label}</span>
               </a>
-            ))}
+              );
+            })}
           </nav>
-          <div className="mt-8 border-2 border-ink-900 bg-apricot-300/40 p-4">
+          <div className="mt-8 rounded-2xl border border-teal-100 bg-teal-50 p-4">
             <p className="font-display font-bold">Daftar tunggu demo</p>
-            <p className="mt-1 text-sm leading-relaxed text-ink-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
+            <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
           </div>
         </aside>
       <main className="w-full px-6 py-8">
@@ -285,11 +289,11 @@ export function Dashboard() {
             [<CalendarCheck key="i" className="h-6 w-6" />, waiting, "Menunggu giliran"],
             [<BadgeCheck key="i" className="h-6 w-6" />, done, "Selesai diperiksa"],
           ].map(([icon, value, label]) => (
-            <div key={String(label)} className="flex items-center gap-4 border-2 border-ink-900 bg-white p-5 shadow-[5px_5px_0_0_#21313a]">
-              <span className="text-coral-600">{icon}</span>
+            <div key={String(label)} className="flex items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+              <span className="text-teal-700">{icon}</span>
               <p>
                 <span className="font-display text-4xl font-bold"><CountUp value={Number(value)} /></span>
-                <span className="block text-sm font-medium text-ink-500">{label}</span>
+                <span className="block text-sm font-medium text-neutral-500">{label}</span>
               </p>
             </div>
           ))}
@@ -299,10 +303,10 @@ export function Dashboard() {
 
         <section aria-label="Papan antrean" className="mt-10">
           <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
-          <p className="mt-1 text-sm text-ink-500">Klik kartu untuk membuka pasiennya. Tombolnya memindahkan antrean ke tahap berikutnya.</p>
+          <p className="mt-1 text-sm text-neutral-500">Klik kartu untuk membuka pasiennya. Tombolnya memindahkan antrean ke tahap berikutnya.</p>
           <div className="mt-5 grid gap-4 md:grid-cols-4">
             {STAGES.map((stage) => (
-              <div key={stage.key} className="border-t-4 border-ink-900 bg-cream-100/60 p-3">
+              <div key={stage.key} className="rounded-2xl border border-neutral-200 bg-neutral-100/60 p-3">
                 <p className="px-1 pb-3 font-display font-bold uppercase tracking-wide">{stage.label}</p>
                 <div className="grid gap-3">
                   <AnimatePresence>
@@ -319,32 +323,32 @@ export function Dashboard() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.96 }}
                             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                            className={`cursor-pointer border-2 bg-white p-4 ${selectedId === pid ? "border-coral-600 shadow-[4px_4px_0_0_#e4572e]" : "border-ink-900"}`}
+                            className={`cursor-pointer rounded-xl border bg-white p-4 shadow-sm ${selectedId === pid ? "border-teal-600 ring-1 ring-teal-600/30 shadow-sm" : "border-neutral-200"}`}
                             onClick={() => setSelectedId(pid)}
                           >
                             <p className="flex items-baseline justify-between">
                               <span className="font-display text-xl font-bold">{enc.queueNumber}</span>
-                              <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">{patient?.identifier?.[0]?.value}</span>
+                              <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{patient?.identifier?.[0]?.value}</span>
                             </p>
                             <p className="mt-1 font-semibold">{patientName(patient)}</p>
-                            <p className="text-sm text-ink-500">{enc.reasonCode?.[0]?.text}</p>
+                            <p className="text-sm text-neutral-500">{enc.reasonCode?.[0]?.text}</p>
                             {stage.action ? (
                               <button
                                 type="button"
                                 onClick={(ev) => { ev.stopPropagation(); advance(enc); }}
-                                className="mt-3 inline-flex items-center gap-1.5 bg-ink-900 px-3 py-1.5 text-sm font-bold text-white hover:bg-coral-600"
+                                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800"
                               >
                                 {stage.action} <ArrowRight className="h-4 w-4" />
                               </button>
                             ) : (
-                              <p className="mt-3 inline-block rotate-[-3deg] border-2 border-teal-deep px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-teal-deep">Selesai</p>
+                              <p className="mt-3 inline-block rotate-[-3deg] rounded-md border border-teal-700 px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-teal-700">Selesai</p>
                             )}
                           </motion.article>
                         );
                       })}
                   </AnimatePresence>
                   {encounters.every((e) => e.status !== stage.key) ? (
-                    <p className="px-1 py-4 text-sm text-ink-500">Tidak ada pasien di tahap ini.</p>
+                    <p className="px-1 py-4 text-sm text-neutral-500">Tidak ada pasien di tahap ini.</p>
                   ) : null}
                 </div>
               </div>
@@ -353,13 +357,13 @@ export function Dashboard() {
         </section>
 
         <section className="mt-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="border-2 border-ink-900 bg-white p-6 shadow-[6px_6px_0_0_#21313a]">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
             <p className="flex items-center gap-2 font-display text-xl font-bold">
-              <Healthcare className="h-6 w-6 text-teal-deep" /> Ruang periksa
+              <Healthcare className="h-6 w-6 text-teal-700" /> Ruang periksa
             </p>
-            <div className="mt-5 border-b border-dotted border-ink-900/30 pb-4">
+            <div className="mt-5 border-b border-dotted border-neutral-200/30 pb-4">
               <p className="font-display text-3xl font-bold">{patientName(selected)}</p>
-              <p className="mt-1 text-sm text-ink-500">
+              <p className="mt-1 text-sm text-neutral-500">
                 {selected?.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(selected?.birthDate)} · Kartu {selected?.identifier?.[0]?.value} · Antrean {selectedEncounter?.queueNumber}
               </p>
               <p className="mt-2 font-medium">{selectedEncounter?.reasonCode?.[0]?.text}</p>
@@ -370,7 +374,7 @@ export function Dashboard() {
                 type="button"
                 onClick={startScribe}
                 disabled={phase === "listening" || phase === "drafting"}
-                className="inline-flex items-center gap-2 bg-coral-500 px-5 py-3 font-bold text-white hover:bg-coral-600 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 font-bold text-white hover:bg-teal-800 disabled:opacity-60"
               >
                 {phase === "listening" ? <Pause className="h-5 w-5" /> : <Microphone className="h-5 w-5" />}
                 {phase === "listening" ? "Mendengarkan…" : phase === "drafting" ? "Menyusun draf…" : "Mulai konsultasi"}
@@ -379,7 +383,7 @@ export function Dashboard() {
                 {Array.from({ length: 24 }).map((_, i) => (
                   <motion.span
                     key={i}
-                    className="w-1 rounded bg-teal-deep"
+                    className="w-1 rounded bg-teal-600"
                     animate={
                       phase === "listening"
                         ? { height: [6, 10 + ((i * 7) % 26), 8, 14 + ((i * 11) % 22), 6] }
@@ -394,7 +398,7 @@ export function Dashboard() {
                 ))}
               </div>
             </div>
-            <p className="mt-3 flex items-center gap-2 text-sm text-ink-500">
+            <p className="mt-3 flex items-center gap-2 text-sm text-neutral-500">
               <Activity className="h-4 w-4" />
               AI mendengar dan menyusun draf. Audio tidak disimpan. Dokter yang menyetujui.
             </p>
@@ -405,27 +409,27 @@ export function Dashboard() {
                   key={speaker + i}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`max-w-[92%] px-4 py-3 text-[15px] leading-relaxed ${speaker === "dr. Ayu" ? "justify-self-start bg-sky-soft" : "justify-self-end bg-apricot-300/50"}`}
+                  className={`max-w-[92%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${speaker === "dr. Ayu" ? "justify-self-start bg-teal-50" : "justify-self-end bg-amber-50"}`}
                 >
-                  <span className="mb-0.5 block text-xs font-bold uppercase tracking-wider text-ink-500">{speaker}</span>
+                  <span className="mb-0.5 block text-xs font-bold uppercase tracking-wider text-neutral-500">{speaker}</span>
                   {i === lines - 1 && phase === "listening" ? text.slice(0, typed) : text}
                   {i === lines - 1 && phase === "listening" ? <span className="animate-pulse">▍</span> : null}
                 </motion.p>
               ))}
               {phase === "idle" ? (
-                <p className="border border-dashed border-ink-900/30 p-4 text-sm text-ink-500">
+                <p className="border border-dashed border-neutral-200/30 p-4 text-sm text-neutral-500">
                   Tekan "Mulai konsultasi" untuk melihat alurnya: suara menjadi transkrip, transkrip menjadi draf catatan, draf menunggu persetujuan dokter.
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="relative border-2 border-ink-900 bg-cream-100/70 p-6">
+          <div className="relative rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
             <p className="flex items-center gap-2 font-display text-xl font-bold">
-              <Notes className="h-6 w-6 text-coral-600" /> Catatan kunjungan
+              <Notes className="h-6 w-6 text-teal-700" /> Catatan kunjungan
             </p>
             {phase === "idle" || phase === "listening" ? (
-              <p className="mt-5 text-ink-500">
+              <p className="mt-5 text-neutral-500">
                 {phase === "listening" ? "Draf akan tersusun begitu konsultasi selesai…" : "Belum ada draf. Catatan lahir dari konsultasi, bukan dari formulir kosong."}
               </p>
             ) : (
@@ -437,9 +441,9 @@ export function Dashboard() {
                       initial={{ opacity: 0, x: 24 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ type: "spring", stiffness: 260, damping: 26 }}
-                      className="border-l-4 border-teal-deep bg-white p-4"
+                      className="rounded-xl border border-neutral-200 border-l-4 border-l-teal-600 bg-neutral-50 p-4"
                     >
-                      <p className="text-xs font-bold uppercase tracking-widest text-teal-deep">{title}</p>
+                      <p className="text-xs font-bold uppercase tracking-widest text-teal-700">{title}</p>
                       <p className="mt-1 leading-relaxed">{text}</p>
                     </motion.div>
                   ))}
@@ -466,7 +470,7 @@ export function Dashboard() {
                     initial={{ scale: 1.7, rotate: -16, opacity: 0 }}
                     animate={{ scale: 1, rotate: -6, opacity: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 18 }}
-                    className="mt-8 inline-block border-4 border-teal-deep px-4 py-2 font-display text-xl font-bold uppercase tracking-widest text-teal-deep"
+                    className="mt-8 inline-block rounded-lg border-2 border-teal-700 px-4 py-2 font-display text-xl font-bold uppercase tracking-widest text-teal-700"
                   >
                     Disetujui dokter
                   </motion.p>
@@ -476,9 +480,9 @@ export function Dashboard() {
           </div>
         </section>
 
-        <footer className="mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink-900/15 py-6 text-sm font-semibold">
+        <footer className="mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-neutral-200/15 py-6 text-sm font-semibold">
           <a href="/" className="underline underline-offset-4">Kembali ke beranda</a>
-          <span className="text-ink-500">Dibuat oleh Rizqi Noor Fauzan</span>
+          <span className="text-neutral-500">Dibuat oleh Rizqi Noor Fauzan</span>
         </footer>
       </main>
       </div>

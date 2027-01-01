@@ -239,3 +239,10 @@ tanpa tautan source code. BagUI dashboard-analytics dicoba install:
 Pro, next/image + Lucide + gaya gelap generik, tidak dipakai apa adanya;
 struktur shell-nya (sidebar, statistik, panel grafik) diadaptasi ke
 bahasa visual SehatFHIR dengan grafik kunjungan per jam.
+
+## 17. Dashboard gaya shadcn/BagUI (1 Jan 2027)
+
+Keputusan pengguna: dashboard tidak lagi kotak neo-brutalism. Gaya
+dashboard mengikuti BagUI/shadcn modern — rounded-2xl, border neutral
+halus, shadow-sm, sidebar bersih berikon, aksen teal. Landing tetap
+bahasa kartu berobat krem/koral sebagai identitas publik.
