@@ -14,6 +14,7 @@ import {
 import { ApprovalCard } from "./components/approval-card";
 import { Toaster, toast } from "./components/toast-stack";
 import { KanbanBoard } from "./components/kanban-board";
+import { AppShell } from "./components/app-shell";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -314,98 +315,21 @@ export function Dashboard() {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-neutral-50 text-neutral-900">
       <Toaster position="bottom-right" />
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button type="button" aria-label="Buka menu" onClick={() => setMenuOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white lg:hidden">
-              <span aria-hidden className="grid gap-1"><span className="block h-0.5 w-5 bg-neutral-900" /><span className="block h-0.5 w-5 bg-neutral-900" /><span className="block h-0.5 w-5 bg-neutral-900" /></span>
-            </button>
-          <a href="/" className="flex items-center gap-2.5 font-display text-[22px] font-bold tracking-tight">
-            <img src="/logo-mark.svg" alt="" aria-hidden className="h-9 w-9" />
-            SehatFHIR
-          </a>
-          </div>
-          <p className="hidden items-center gap-2 text-sm font-medium text-neutral-500 sm:flex">
-            <span aria-hidden className={`h-2 w-2 rounded-full ${online ? "bg-emerald-600" : online === false ? "bg-red-500" : "bg-amber-400"}`} />
-            {online ? "Sistem aktif" : online === false ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
-            <span className="ml-4 font-display text-base font-bold text-ink-900">{user.name} · {user.role}</span>
-          </p>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white hover:bg-teal-800">+ Pasien baru</button>
-            <button type="button" onClick={() => { localStorage.removeItem("sehatfhir-token"); localStorage.removeItem("sehatfhir-user"); setUser(null); }}
-              className="min-h-11 rounded-full border border-neutral-300 px-4 py-2.5 font-semibold">Keluar</button>
-          </div>
-        </div>
-      </header>
-
-
-      <AnimatePresence>
-        {menuOpen ? (
-          <>
-            <motion.button type="button" aria-label="Tutup menu" onClick={() => setMenuOpen(false)}
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-neutral-900/50 lg:hidden" />
-            <motion.aside
-              initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-white px-4 py-6 shadow-xl lg:hidden"
-            >
-              <div className="flex items-center justify-between px-2">
-                <p className="flex items-center gap-2 font-display text-lg font-bold">
-                  <img src="/logo-mark.svg" alt="" aria-hidden className="h-8 w-8" /> SehatFHIR
-                </p>
-                <button type="button" aria-label="Tutup menu" onClick={() => setMenuOpen(false)}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 text-lg font-bold">×</button>
-              </div>
-              <p className="mt-6 px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
-              <nav className="mt-3 grid gap-1" aria-label="Menu dashboard">
-                {NAV.filter((n) => !user || (n.roles as readonly string[]).includes(user.role)).map((item, i) => { const label = item.label; const active = view === item.view;
-                  const Icon = NAV_ICONS[NAV.indexOf(item)];
-                  return (
-                    <a key={label} href="#" aria-current={active ? "page" : undefined} onClick={(e) => { e.preventDefault(); setView(item.view); setMenuOpen(false); }}
-                      className={`rounded-lg px-3 py-2.5 font-medium ${active ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100"}`}>
-                      <span className="flex items-center gap-2.5"><Icon className="h-5 w-5" />{label}</span>
-                    </a>
-                  );
-                })}
-              </nav>
-              {user.role === "admin" ? (
-              <div className="mt-8 rounded-2xl border border-teal-100 bg-teal-50 p-4">
-                <p className="font-display font-bold">Daftar tunggu demo</p>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
-              </div>
-              ) : null}
-            </motion.aside>
-          </>
-        ) : null}
-      </AnimatePresence>
-      <div className="grid w-full lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-neutral-200/10 px-4 py-8 lg:block">
-          <p className="px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
-          <nav className="mt-4 grid gap-1" aria-label="Menu dashboard">
-            {NAV.filter((n) => !user || (n.roles as readonly string[]).includes(user.role)).map((item, i) => { const label = item.label; const active = view === item.view;
-              const Icon = NAV_ICONS[i];
-              return (
-              <a
-                key={label}
-                href="#"
-                onClick={(e) => { e.preventDefault(); setView(item.view); }}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2.5 font-medium ${active ? "bg-neutral-900 text-white" : "text-neutral-500 hover:bg-neutral-100 hover:text-ink-900"}`}
-              >
-                <span className="flex items-center gap-2.5"><Icon className="h-4.5 w-4.5" />{label}</span>
-              </a>
-              );
-            })}
-          </nav>
-          {user.role === "admin" ? (
-          <div className="mt-8 rounded-2xl border border-teal-100 bg-teal-50 p-4">
-            <p className="font-display font-bold">Daftar tunggu demo</p>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
-          </div>
-          ) : null}
-        </aside>
+      <AppShell
+        nav={NAV.filter((n) => (n.roles as readonly string[]).includes(user.role)).map((n) => ({
+          id: n.view, label: n.label,
+          icon: (() => { const Icon = NAV_ICONS[NAV.indexOf(n)]; return <Icon className="h-5 w-5" />; })(),
+          meta: n.view === "antrean" ? waiting : undefined,
+        }))}
+        current={view}
+        onNavigate={(id) => setView(id as View)}
+        look={{ sidebar: "full", accent: "#0f766e", onAccent: "#ffffff", corners: "soft", density: "comfortable" }}
+        workspaces={[{ id: "klinik", name: "SehatFHIR", detail: "Klinik dr. Ayu", logo: <img src="/logo-mark.svg" alt="" aria-hidden className="h-6 w-6" /> }]}
+        workspace="klinik"
+        user={{ name: user.name, detail: user.role }}
+        userMenu={[{ id: "keluar", label: "Keluar", onSelect: () => { localStorage.removeItem("sehatfhir-token"); localStorage.removeItem("sehatfhir-user"); setUser(null); } }]}
+        primary={{ label: "Pasien baru", shortcut: "n", onSelect: () => setRegOpen(true) }}
+      >
       <main className="min-h-[calc(100dvh-73px)] w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <div>
           <h1 className="font-display text-3xl font-bold">{NAV.find((n) => n.view === view)?.label}</h1>
@@ -666,7 +590,7 @@ export function Dashboard() {
           </section>
         ) : null}
       </main>
-      </div>
+      </AppShell>
 
       <AnimatePresence>
         {regOpen ? (
