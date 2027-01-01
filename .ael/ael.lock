@@ -74,6 +74,10 @@
     },
     "operation.data_layer::persist_validated_resource": {
       "signatures": {
+        "db::src::postgres::PostgresFhirRepository::create": {
+          "file": "db/src/postgres.ts",
+          "signature_hash": "ba4b666e71b006477bca86b96921945ae44322b6fa0dcf7541da1899bf272127"
+        },
         "db::src::repository::InMemoryFhirRepository::create": {
           "file": "db/src/repository.ts",
           "signature_hash": "ba4b666e71b006477bca86b96921945ae44322b6fa0dcf7541da1899bf272127"

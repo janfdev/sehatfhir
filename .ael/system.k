@@ -1,7 +1,8 @@
 # SehatFHIR — greenfield architecture spec (AEL), authored before code.
 # Source of intent: ../spek-sehatfhir.md (draft, 2026-12-02).
-# impl.Bind entries at the bottom land with the Milestone 1 scaffold code
-# and tests they name, per `ael doc authoring` (greenfield procedure).
+# impl.Bind entries land with the code and tests they name.
+# RULE (owner, 2027-01-01): every feature change updates this spec in the
+# same commit — requirements, decisions, binds — then ael check --depth.
 # Open product decisions (repo name/visibility, STT+LLM provider, deploy
 # target, seed-data approval) are deliberately not encoded as facts here.
 
@@ -102,7 +103,7 @@ ael.Invariant("role_authorized_access") {
     title = "Role-authorized access"
     statement = "Every medical-record read or write first checks that the session role may perform that action."
     scope = [ref.component("api_server")]
-    description = "Roles are doctor, nurse, and admin. Verifier tests land with the RBAC milestone."
+    description = "Roles are admin, doctor, nurse, and pharmacist (login landed 2027-01-01; menu visibility follows role). Verifier test still pending."
 }
 
 ael.Invariant("every_record_access_audited") {
@@ -529,4 +530,43 @@ impl.Bind(ref.invariant("pure_fhir_responses")) {
 
 impl.Bind(ref.invariant("every_record_access_audited")) {
     verified_by = [impl.symbol("fhir_service::audits_patient_creation_and_reads")]
+}
+
+# ------------------------------------------------- 2027-01-01 hospital support
+# Positioning and stage features landed 2027-01-01: hospital/clinic support
+# system (queue, pharmacy pickup, scribe, FHIR, ops dashboard), PostgreSQL
+# via Drizzle, Zod input validation, role login, Hairline app-shell + kanban.
+
+ael.Requirement("hospital_support_modules") {
+    title = "Hospital support modules"
+    statement = "SehatFHIR sits beside existing hospital systems as staged support modules: poli queue, pharmacy pickup queue, AI clinical scribe, FHIR R4 records, and an operational dashboard."
+}
+
+ael.Requirement("persistent_postgres_storage") {
+    title = "Persistent PostgreSQL storage"
+    statement = "Clinical resources, users, audit entries, and the demo waitlist persist in PostgreSQL through Drizzle when DATABASE_URL is configured; in-memory storage is only the local fallback."
+}
+
+ael.Decision("postgres_drizzle_zod") {
+    title = "PostgreSQL + Drizzle + Zod"
+    statement = "PostgreSQL is the durable store, Drizzle is the ORM, and every non-FHIR API input is validated with Zod schemas before it reaches domain logic."
+    rationale = "Owner decision 2027-01-01: staged feature build on PostgreSQL with Drizzle, plus Zod validation."
+    governs = [ref.component("data_layer"), ref.component("api_server")]
+    rejected_alternatives = {
+        in_memory_only = "Queue, registration, and waitlist data vanished on restart, which breaks the hospital-support story."
+    }
+}
+
+ael.Decision("hairline_dashboard_template") {
+    title = "Hairline app-shell and kanban"
+    statement = "The dashboard frame is the Hairline app-shell template and the queue board is the Hairline kanban-board; menu visibility follows the signed-in role."
+    rationale = "Owner decision 2027-01-01: use the Hairline dashboard template directly and adapt it, with per-menu pages and per-role permissions."
+    governs = [ref.component("web_app")]
+    rejected_alternatives = {
+        hand_rolled_shell = "The custom header/sidebar duplicated what the template already provides and looked less like a real dashboard."
+    }
+}
+
+impl.Bind(ref.component("data_layer").operation("persist_validated_resource")) {
+    code = [impl.symbol("PostgresFhirRepository::create")]
 }

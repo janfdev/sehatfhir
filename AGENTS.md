@@ -69,6 +69,9 @@ secara sadar dan jalankan `ael lock`.
   ada: audio tidak disimpan, review manusia sebelum SOAP tersimpan, RBAC.
 - **Data:** hanya data dummy/fiktif. Jangan memasukkan data pasien asli,
   kredensial, token, atau dokumen internal ke repo.
+- **AEL selalu ter-update (1 Jan 2027):** setiap perubahan fitur wajib
+  memperbarui `.ael/system.k` (requirement/decision/bind) di commit yang
+  sama, lalu `ael check --depth`.
 - **Test:** perubahan perilaku wajib disertai test. Jalankan
   `bun run test`, `bun run typecheck`, dan `ael check --depth` sebelum
   menyatakan selesai.
