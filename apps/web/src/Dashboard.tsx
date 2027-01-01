@@ -101,9 +101,9 @@ function VisitChart() {
         <h2 className="font-display text-xl font-bold">Kunjungan per jam</h2>
         <p className="text-sm text-neutral-500">Puncak pukul 09.00 — antrean paling panjang sebelum jam sepuluh.</p>
       </div>
-      <div className="mt-6 flex h-40 items-end gap-2 sm:gap-3">
+      <div className="mt-6 flex h-40 items-end gap-1.5 overflow-hidden sm:gap-3">
         {HOURS.map(([hour, value], i) => (
-          <div key={hour} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+          <div key={hour} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
             <span className="text-xs font-bold tabular-nums">{value}</span>
             <motion.div
               initial={{ height: 0 }}
@@ -112,7 +112,7 @@ function VisitChart() {
               transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
               className={`w-full ${value === max ? "bg-teal-600" : "bg-teal-600"}`}
             />
-            <span className="text-xs font-medium text-neutral-500">{hour}.00</span>
+            <span className="text-[10px] font-medium text-neutral-500 sm:text-xs">{hour}.00</span>
           </div>
         ))}
       </div>
