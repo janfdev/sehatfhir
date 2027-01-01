@@ -369,10 +369,12 @@ export function Dashboard() {
                   );
                 })}
               </nav>
+              {user.role === "admin" ? (
               <div className="mt-8 rounded-2xl border border-teal-100 bg-teal-50 p-4">
                 <p className="font-display font-bold">Daftar tunggu demo</p>
                 <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
               </div>
+              ) : null}
             </motion.aside>
           </>
         ) : null}
@@ -396,10 +398,12 @@ export function Dashboard() {
               );
             })}
           </nav>
+          {user.role === "admin" ? (
           <div className="mt-8 rounded-2xl border border-teal-100 bg-teal-50 p-4">
             <p className="font-display font-bold">Daftar tunggu demo</p>
             <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
           </div>
+          ) : null}
         </aside>
       <main className="min-h-[calc(100dvh-73px)] w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <div>
