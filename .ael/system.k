@@ -575,3 +575,13 @@ ael.Requirement("ops_modules") {
     title = "Operational modules"
     statement = "Schedule per poli, medicine stock with low-stock flags, owner report summary, queue call screen, transaction Bundle, and Patient $everything are available as staged support modules."
 }
+
+ael.Decision("dashboard_is_summary") {
+    title = "Dashboard is a summary, not a board"
+    statement = "The first menu is Dashboard: summary cards and charts from every module. The kanban queue board lives only in the Antrean menu."
+    rationale = "Owner correction 2027-01-01: Hari ini renamed to Dashboard with summary content, no kanban board there."
+    governs = [ref.component("web_app")]
+    rejected_alternatives = {
+        kanban_on_dashboard = "Duplicated the Antrean menu and hid the summary purpose."
+    }
+}

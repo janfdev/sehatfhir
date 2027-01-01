@@ -123,7 +123,7 @@ function VisitChart() {
 }
 
 const NAV = [
-  { view: "hari-ini", label: "Hari ini", roles: ["admin", "doctor", "nurse", "pharmacist"] },
+  { view: "hari-ini", label: "Dashboard", roles: ["admin", "doctor", "nurse", "pharmacist"] },
   { view: "antrean", label: "Antrean", roles: ["admin", "doctor", "nurse"] },
   { view: "pasien", label: "Pasien", roles: ["admin", "doctor", "nurse"] },
   { view: "ruang-periksa", label: "Ruang periksa", roles: ["admin", "doctor"] },
@@ -366,7 +366,7 @@ export function Dashboard() {
         <VisitChart />
         </>) : null}
 
-        {(view === "hari-ini" || view === "antrean") ? (
+        {view === "antrean" ? (
         <section aria-label="Papan antrean" className="mt-10">
           <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
           <p className="mt-1 text-sm text-neutral-500">Seret kartu pasien ke tahap berikutnya — perubahan langsung tersimpan. Klik kartu untuk memilih pasien.</p>
@@ -583,6 +583,44 @@ export function Dashboard() {
           </section>
         ) : null}
         
+        
+        {view === "hari-ini" ? (
+          <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold text-neutral-500">Antrean menunggu</p>
+              <p className="mt-2 font-display text-4xl font-bold">{waiting}</p>
+              <button type="button" onClick={() => setView("antrean")} className="mt-3 text-sm font-bold text-teal-700">Buka papan antrean →</button>
+            </div>
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold text-neutral-500">Pasien terdaftar</p>
+              <p className="mt-2 font-display text-4xl font-bold">{patients.length}</p>
+              <button type="button" onClick={() => setView("pasien")} className="mt-3 text-sm font-bold text-teal-700">Lihat pasien →</button>
+            </div>
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold text-neutral-500">Poli buka hari ini</p>
+              <p className="mt-2 font-display text-4xl font-bold">{poli.length}</p>
+              <p className="mt-1 text-sm text-neutral-500">{poli.map((x) => x.name).join(" · ")}</p>
+            </div>
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold text-neutral-500">Stok hampir habis</p>
+              <p className="mt-2 font-display text-4xl font-bold">{stock.filter((m) => m.stock < m.min).length}</p>
+              <p className="mt-1 text-sm text-neutral-500">{stock.filter((m) => m.stock < m.min).map((m) => m.name).join(", ") || "Semua stok aman"}</p>
+            </div>
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:col-span-2">
+              <p className="text-sm font-semibold text-neutral-500">Diagnosis terbanyak</p>
+              {report?.topDiagnoses?.length ? report.topDiagnoses.map((d) => (
+                <p key={d.name} className="mt-2 flex justify-between text-sm"><span>{d.name}</span><strong>{d.count}</strong></p>
+              )) : <p className="mt-2 text-sm text-neutral-500">Belum ada diagnosis tercatat.</p>}
+            </div>
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:col-span-2">
+              <p className="text-sm font-semibold text-neutral-500">Sedang dipanggil</p>
+              {encounters.filter((e) => e.status === "arrived" || e.status === "in-progress").slice(0, 3).map((e) => (
+                <p key={e.id} className="mt-2 flex justify-between text-sm"><span className="font-display text-lg font-bold">{e.queueNumber}</span><span>{e.subject?.display}</span></p>
+              ))}
+              {encounters.every((e) => e.status !== "arrived" && e.status !== "in-progress") ? <p className="mt-2 text-sm text-neutral-500">Belum ada panggilan.</p> : null}
+            </div>
+          </section>
+        ) : null}
         {view === "jadwal" ? (
           <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {poli.map((p) => (
