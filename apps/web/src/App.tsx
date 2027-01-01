@@ -153,9 +153,9 @@ export function App() {
         </header>
 
         <main>
-          <section className="mx-auto grid w-full max-w-6xl gap-14 px-6 pb-24 pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-24">
+          <section className="mx-auto grid w-full max-w-6xl gap-14 px-6 pb-20 pt-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-16">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: "easeOut" }}>
-              <h1 className="font-display text-[52px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
+              <h1 className="font-display text-[46px] font-bold leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl">
                 Pasien tidak seharusnya
                 <br />
                 mengisi formulir
