@@ -96,7 +96,7 @@ const HOURS = [
 function VisitChart() {
   const max = Math.max(...HOURS.map(([, v]) => v));
   return (
-    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl font-bold">Kunjungan per jam</h2>
         <p className="text-sm text-neutral-500">Puncak pukul 09.00 — antrean paling panjang sebelum jam sepuluh.</p>
@@ -112,7 +112,7 @@ function VisitChart() {
               transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
               className={`w-full ${value === max ? "bg-teal-600" : "bg-teal-600"}`}
             />
-            <span className="text-[10px] font-medium text-neutral-500 sm:text-xs">{hour}.00</span>
+            <span className={`text-[10px] font-medium text-neutral-500 sm:text-xs ${Number(hour)%2? "hidden sm:block":""}`}>{hour}.00</span>
           </div>
         ))}
       </div>
@@ -258,7 +258,7 @@ export function Dashboard() {
             SehatFHIR
           </a>
           </div>
-          <p className="flex items-center gap-2 text-sm font-medium text-neutral-500">
+          <p className="hidden items-center gap-2 text-sm font-medium text-neutral-500 sm:flex">
             <span aria-hidden className={`h-2 w-2 rounded-full ${online ? "bg-emerald-600" : online === false ? "bg-red-500" : "bg-amber-400"}`} />
             {online ? "Sistem aktif" : online === false ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
             <span className="ml-4 font-display text-base font-bold text-ink-900">Selasa pagi, klinik dr. Ayu</span>
@@ -305,14 +305,6 @@ export function Dashboard() {
           </>
         ) : null}
       </AnimatePresence>
-      <nav aria-label="Menu dashboard mobile" className="flex gap-2 overflow-x-auto border-b border-neutral-200 bg-white px-4 py-3 lg:hidden">
-        {NAV.map(([label, active]) => (
-          <a key={label} href="#" aria-current={active ? "page" : undefined}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${active ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600"}`}>
-            {label}
-          </a>
-        ))}
-      </nav>
       <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[220px_1fr]">
         <aside className="sticky top-0 hidden h-screen overflow-y-auto border-r border-neutral-200/10 px-4 py-8 lg:block">
           <p className="px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
@@ -336,8 +328,8 @@ export function Dashboard() {
             <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
           </div>
         </aside>
-      <main className="w-full min-w-0 px-4 py-8 sm:px-6">
-        <section className="grid gap-4 sm:grid-cols-3">
+      <main className="w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
           {[
             [<Community key="i" className="h-6 w-6" />, encounters.length, "Pasien hari ini"],
             [<CalendarCheck key="i" className="h-6 w-6" />, waiting, "Menunggu giliran"],
@@ -411,7 +403,7 @@ export function Dashboard() {
         </section>
 
         <section className="mt-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <p className="flex items-center gap-2 font-display text-xl font-bold">
               <Healthcare className="h-6 w-6 text-teal-700" /> Ruang periksa
             </p>
@@ -478,7 +470,7 @@ export function Dashboard() {
             </div>
           </div>
 
-          <div className="relative rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <div className="relative rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <p className="flex items-center gap-2 font-display text-xl font-bold">
               <Notes className="h-6 w-6 text-teal-700" /> Catatan kunjungan
             </p>
