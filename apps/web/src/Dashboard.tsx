@@ -121,15 +121,17 @@ function VisitChart() {
 }
 
 const NAV = [
-  ["Hari ini", true],
-  ["Antrean", false],
-  ["Pasien", false],
-  ["Ruang periksa", false],
-  ["Resep", false],
-  ["Laporan", false],
-  ["Pengaturan", false],
+  { view: "hari-ini", label: "Hari ini", roles: ["admin", "doctor", "nurse", "pharmacist"] },
+  { view: "antrean", label: "Antrean", roles: ["admin", "doctor", "nurse"] },
+  { view: "pasien", label: "Pasien", roles: ["admin", "doctor", "nurse"] },
+  { view: "ruang-periksa", label: "Ruang periksa", roles: ["admin", "doctor"] },
+  { view: "resep", label: "Resep & farmasi", roles: ["admin", "doctor", "pharmacist"] },
+  { view: "laporan", label: "Laporan", roles: ["admin", "doctor"] },
+  { view: "waiting-list", label: "Daftar tunggu demo", roles: ["admin"] },
+  { view: "pengaturan", label: "Pengaturan", roles: ["admin", "doctor", "nurse", "pharmacist"] },
 ] as const;
-const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, BadgeCheck, Pause];
+type View = (typeof NAV)[number]["view"];
+const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, BadgeCheck, Community, Pause];
 
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -137,6 +139,8 @@ export function Dashboard() {
   const [selectedId, setSelectedId] = useState<string>("budi");
   const [online, setOnline] = useState<boolean | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [view, setView] = useState<View>("hari-ini");
+  const [waitlistRows, setWaitlistRows] = useState<Array<{name:string;clinic:string;email:string}>>([]);
   const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
     try { return JSON.parse(localStorage.getItem("sehatfhir-user") ?? "null"); } catch { return null; }
   });
@@ -310,7 +314,7 @@ export function Dashboard() {
     <div className="min-h-dvh overflow-x-hidden bg-neutral-50 text-neutral-900">
       <Toaster position="bottom-right" />
       <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button type="button" aria-label="Buka menu" onClick={() => setMenuOpen(true)}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white lg:hidden">
@@ -355,10 +359,10 @@ export function Dashboard() {
               </div>
               <p className="mt-6 px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
               <nav className="mt-3 grid gap-1" aria-label="Menu dashboard">
-                {NAV.map(([label, active], i) => {
-                  const Icon = NAV_ICONS[i];
+                {NAV.filter((n) => !user || (n.roles as readonly string[]).includes(user.role)).map((item, i) => { const label = item.label; const active = view === item.view;
+                  const Icon = NAV_ICONS[NAV.indexOf(item)];
                   return (
-                    <a key={label} href="#" aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}
+                    <a key={label} href="#" aria-current={active ? "page" : undefined} onClick={(e) => { e.preventDefault(); setView(item.view); setMenuOpen(false); }}
                       className={`rounded-lg px-3 py-2.5 font-medium ${active ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100"}`}>
                       <span className="flex items-center gap-2.5"><Icon className="h-5 w-5" />{label}</span>
                     </a>
@@ -373,16 +377,17 @@ export function Dashboard() {
           </>
         ) : null}
       </AnimatePresence>
-      <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[220px_1fr]">
+      <div className="grid w-full lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-neutral-200/10 px-4 py-8 lg:block">
           <p className="px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
           <nav className="mt-4 grid gap-1" aria-label="Menu dashboard">
-            {NAV.map(([label, active], i) => {
+            {NAV.filter((n) => !user || (n.roles as readonly string[]).includes(user.role)).map((item, i) => { const label = item.label; const active = view === item.view;
               const Icon = NAV_ICONS[i];
               return (
               <a
                 key={label}
                 href="#"
+                onClick={(e) => { e.preventDefault(); setView(item.view); }}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-lg px-3 py-2.5 font-medium ${active ? "bg-neutral-900 text-white" : "text-neutral-500 hover:bg-neutral-100 hover:text-ink-900"}`}
               >
@@ -396,7 +401,12 @@ export function Dashboard() {
             <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
           </div>
         </aside>
-      <main className="w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="min-h-[calc(100dvh-73px)] w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <div>
+          <h1 className="font-display text-3xl font-bold">{NAV.find((n) => n.view === view)?.label}</h1>
+          <p className="mt-1 text-sm text-neutral-500">Masuk sebagai {user.name} · peran {user.role}</p>
+        </div>
+        {(view === "hari-ini" || view === "laporan") ? (<>
         <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
           {[
             [<Community key="i" className="h-6 w-6" />, encounters.length, "Pasien hari ini"],
@@ -414,7 +424,9 @@ export function Dashboard() {
         </section>
 
         <VisitChart />
+        </>) : null}
 
+        {(view === "hari-ini" || view === "antrean") ? (
         <section aria-label="Papan antrean" className="mt-10">
           <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
           <p className="mt-1 text-sm text-neutral-500">Klik kartu untuk membuka pasiennya. Tombolnya memindahkan antrean ke tahap berikutnya.</p>
@@ -470,6 +482,8 @@ export function Dashboard() {
           </div>
         </section>
 
+        ) : null}
+        {view === "ruang-periksa" ? (
         <section className="mt-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <p className="flex items-center gap-2 font-display text-xl font-bold">
@@ -594,11 +608,13 @@ export function Dashboard() {
           </div>
         </section>
 
+        ) : null}
         <footer className="mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-neutral-200/15 py-6 text-sm font-semibold">
           <a href="/" className="underline underline-offset-4">Kembali ke beranda</a>
           <span className="text-neutral-500">Dibuat oleh Rizqi Noor Fauzan</span>
         </footer>
 
+        {view === "resep" ? (
         <section aria-label="Antrean pengambilan obat" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="font-display text-2xl font-bold">Antrean pengambilan obat</h2>
           <p className="mt-1 text-sm text-neutral-500">Resep dari ruang periksa masuk ke farmasi. Tandai siap, lalu selesai diambil.</p>
@@ -625,6 +641,12 @@ export function Dashboard() {
           </div>
         </section>
 
+        ) : null}
+        {view === "pasien" ? (<>
+        <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">Daftar pasien</h2><button type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white">+ Registrasi pasien</button></div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.map((pt) => (<button key={pt.id} type="button" onClick={() => setSelectedId(pt.id ?? "")} className={`rounded-2xl border p-4 text-left ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></button>))}</div>
+        </section>
         <section aria-label="Riwayat pasien" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="font-display text-2xl font-bold">Riwayat {selected ? patientName(selected) : "pasien"}</h2>
           <div className="mt-4 grid gap-2 text-sm sm:grid-cols-5">
@@ -633,6 +655,36 @@ export function Dashboard() {
             )) : <p className="text-neutral-500">Memuat riwayat…</p>}
           </div>
         </section>
+
+        </>) : null}
+        {view === "laporan" ? (
+          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="font-display text-2xl font-bold">Ringkasan operasional</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{patients.length}</span><span className="block text-sm text-neutral-500">Pasien terdaftar</span></p>
+              <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{meds.length}</span><span className="block text-sm text-neutral-500">Resep farmasi</span></p>
+              <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{done}</span><span className="block text-sm text-neutral-500">Selesai diperiksa</span></p>
+            </div>
+          </section>
+        ) : null}
+        {view === "waiting-list" ? (
+          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="font-display text-2xl font-bold">Daftar tunggu demo</h2>
+            <button type="button" className="mt-4 min-h-11 rounded-full bg-neutral-900 px-5 py-2.5 font-bold text-white"
+              onClick={async () => {
+                const r = await fetch(`${API}/api/waitlist`, { headers: { authorization: `Bearer ${localStorage.getItem("sehatfhir-token") ?? ""}` } });
+                const d = await r.json(); setWaitlistRows(d.entries ?? []);
+              }}>Muat daftar</button>
+            <div className="mt-4 grid gap-2">{waitlistRows.map((w) => <p key={w.email} className="rounded-xl bg-neutral-50 px-4 py-3"><b>{w.name}</b> · {w.clinic} · {w.email}</p>)}</div>
+          </section>
+        ) : null}
+        {view === "pengaturan" ? (
+          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="font-display text-2xl font-bold">Akun dan permission</h2>
+            <p className="mt-3">{user.name} — peran <b>{user.role}</b></p>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-500">Menu yang tampil mengikuti peranmu. Dokter: ruang periksa dan laporan. Perawat: antrean dan pasien. Apoteker: resep dan farmasi. Admin: semua menu termasuk daftar tunggu demo.</p>
+          </section>
+        ) : null}
       </main>
       </div>
 
