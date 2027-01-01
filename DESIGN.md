@@ -220,3 +220,12 @@ bertahap, Hairline approval-card untuk persetujuan dokter, stempel
 Observation/Condition/MedicationRequest/Composition nyata ke API.
 Bahasa visual sama dengan landing: krem, tinta, koral, teal, tombol
 persegi, bayangan offset keras.
+
+## 15. Landing produk-dulu (1 Jan 2027)
+
+Kritik: landing membingungkan dibanding iPMM360/HUMANQU-X karena cerita
+mendahului produk. Hero dirombak: label "Sistem catatan untuk klinik
+kecil", headline penjelasan produk, dan dashboard hidup berputar empat
+adegan (antrean -> konsultasi voice -> draf AI -> stempel setuju),
+jeda saat hover, indikator adegan bisa diklik. Dashboard dan landing
+satu bahasa visual elegan yang sama.

@@ -162,6 +162,126 @@ function ParallaxCard() {
   );
 }
 
+
+const SCENES = ["antrean", "konsultasi", "catatan", "setuju"] as const;
+
+function LiveDashboard() {
+  const [scene, setScene] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const id = window.setInterval(() => setScene((v) => (v + 1) % SCENES.length), 3400);
+    return () => window.clearInterval(id);
+  }, [paused]);
+  const stage = SCENES[scene];
+  const queue = [
+    ["A-011", "Budi Saputra", stage === "antrean" ? "Dipanggil" : "Diperiksa"],
+    ["A-012", "Ratna Wijaya", "Menunggu"],
+    ["A-013", "Agus Pratama", "Menunggu"],
+  ] as const;
+  return (
+    <figure
+      className="relative border-2 border-ink-900 bg-white shadow-[8px_8px_0_0_#21313a]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <figcaption className="flex items-center justify-between border-b-2 border-ink-900 bg-cream-100 px-5 py-3">
+        <span className="font-display font-bold">Dashboard klinik dr. Ayu</span>
+        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-teal-deep">
+          <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-coral-500" />
+          {stage === "antrean" ? "Antrean" : stage === "konsultasi" ? "Konsultasi" : stage === "catatan" ? "Draf AI" : "Disetujui"}
+        </span>
+      </figcaption>
+      <div className="grid min-h-[340px] gap-0 sm:grid-cols-[0.85fr_1.15fr]">
+        <div className="border-b border-ink-900/10 p-5 sm:border-b-0 sm:border-r">
+          <p className="text-xs font-bold uppercase tracking-widest text-ink-500">Antrean pagi ini</p>
+          <div className="mt-3 grid gap-2.5">
+            {queue.map(([num, name, status], i) => (
+              <motion.div
+                key={num}
+                layout
+                animate={{ x: stage !== "antrean" && i === 0 ? 6 : 0, opacity: status === "Menunggu" && stage !== "antrean" ? 0.55 : 1 }}
+                transition={{ type: "spring", stiffness: 260, damping: 26 }}
+                className={`flex items-center justify-between border-2 px-3 py-2.5 ${i === 0 ? "border-coral-600 bg-cream-50" : "border-ink-900/15"}`}
+              >
+                <span>
+                  <span className="font-display font-bold">{num}</span>
+                  <span className="block text-sm font-medium">{name}</span>
+                </span>
+                <span className={`text-[11px] font-bold uppercase tracking-wider ${status === "Menunggu" ? "text-ink-500" : "text-coral-600"}`}>{status}</span>
+              </motion.div>
+            ))}
+          </div>
+          <p className="mt-4 text-sm text-ink-500">6 pasien hari ini · 1 selesai</p>
+        </div>
+        <div className="relative p-5">
+          <p className="text-xs font-bold uppercase tracking-widest text-ink-500">Ruang periksa — Budi Saputra</p>
+          <div aria-hidden className="mt-4 flex h-9 items-center gap-1">
+            {Array.from({ length: 28 }).map((_, i) => (
+              <motion.span
+                key={i}
+                className="w-1 rounded bg-teal-deep"
+                animate={stage === "konsultasi" ? { height: [6, 10 + ((i * 7) % 24), 8, 14 + ((i * 11) % 20), 6] } : { height: 6 }}
+                transition={stage === "konsultasi" ? { duration: 0.9, repeat: Infinity, delay: i * 0.04, ease: "easeInOut" } : { duration: 0.3 }}
+              />
+            ))}
+          </div>
+          <div className="mt-3 min-h-[74px] text-[15px] leading-relaxed">
+            {stage === "antrean" ? (
+              <p className="text-ink-500">Budi dipanggil masuk. Riwayatnya sudah terbuka di layar dr. Ayu — kunjungan lalu, obat, alergi.</p>
+            ) : stage === "konsultasi" ? (
+              <>
+                <p><span className="font-bold">dr. Ayu:</span> "Sudah berapa hari demamnya, Pak Budi?"</p>
+                <p className="mt-1"><span className="font-bold">Budi:</span> "Dua hari, Dok. Badan pegal…"<span className="animate-pulse">▍</span></p>
+              </>
+            ) : (
+              <div className="grid gap-2">
+                {[
+                  ["Keluhan", "Demam dua hari, badan pegal"],
+                  ["Pemeriksaan", "Suhu 38,4 °C · Tensi 120/80"],
+                  ["Rencana", "Parasetamol 500 mg, 3× sehari"],
+                ].map(([title, text], i) => (
+                  <motion.p
+                    key={title}
+                    initial={{ opacity: 0, x: 18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.35, type: "spring", stiffness: 260, damping: 26 }}
+                    className="border-l-4 border-teal-deep bg-cream-50 px-3 py-2"
+                  >
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-teal-deep">{title}</span>
+                    <span className="block font-medium">{text}</span>
+                  </motion.p>
+                ))}
+              </div>
+            )}
+          </div>
+          {stage === "setuju" ? (
+            <motion.p
+              initial={{ scale: 1.7, rotate: -16, opacity: 0 }}
+              animate={{ scale: 1, rotate: -6, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 300, damping: 18 }}
+              className="absolute bottom-5 right-5 border-[3px] border-teal-deep bg-white/80 px-3 py-1 font-display text-base font-bold uppercase tracking-widest text-teal-deep"
+            >
+              Disetujui dokter
+            </motion.p>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex gap-2 border-t border-ink-900/10 px-5 py-3">
+        {SCENES.map((name, i) => (
+          <button
+            key={name}
+            type="button"
+            aria-label={`Adegan ${name}`}
+            onClick={() => setScene(i)}
+            className={`h-1.5 flex-1 ${i === scene ? "bg-coral-500" : "bg-ink-900/15"}`}
+          />
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 export function App() {
   const apiStatus = useApiStatus();
   return (
@@ -186,31 +306,47 @@ export function App() {
         </header>
 
         <main>
-          <section className="mx-auto grid w-full max-w-6xl gap-14 px-6 pb-16 pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-12">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: "easeOut" }}>
-              <h1 className="font-display text-[46px] font-bold leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl">
-                Pasien tidak seharusnya
-                <br />
-                mengisi formulir
-                <br />
-                <span className="text-coral-500">yang sama dua kali.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-500">
-                Dashboard klinik tempat pendaftaran, kunjungan, hasil, resep, dan catatan tinggal dalam satu riwayat. AI menyusun drafnya. Dokter yang menyetujuinya.
+          <section className="mx-auto w-full max-w-6xl px-6 pb-16 pt-10 lg:pt-14">
+            <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: "easeOut" }}>
+                <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-teal-deep">
+                  Sistem catatan untuk klinik kecil
+                </p>
+                <h1 className="mt-3 font-display text-[44px] font-bold leading-[1.0] tracking-tight sm:text-6xl">
+                  Catatan klinik yang
+                  <br />
+                  tersusun sendiri.
+                  <br />
+                  <span className="text-coral-500">Dokter tinggal menyetujui.</span>
+                </h1>
+              </motion.div>
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.1, ease: "easeOut" }}>
+                <p className="text-lg leading-relaxed text-ink-500">
+                  SehatFHIR adalah dashboard klinik: antrean, pendaftaran, kunjungan, hasil, dan resep dalam satu riwayat. Saat dokter memeriksa pasien, AI mendengar konsultasinya dan menyusun draf catatan — dokter memeriksa, lalu menyetujui. Semua tersimpan sebagai rekam medis standar FHIR.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-6">
+                  <a href="/dashboard" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
+                    Masuk dashboard
+                    <ArrowRight aria-hidden className="h-4 w-4" />
+                  </a>
+                  <a href="#hari-ini" className="font-bold underline decoration-coral-500 decoration-2 underline-offset-4 hover:text-coral-600">
+                    Lihat satu hari di klinik
+                  </a>
+                </div>
+              </motion.div>
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.2, ease: "easeOut" }}
+              className="mt-12"
+            >
+              <LiveDashboard />
+              <p className="mt-4 text-sm text-ink-500">
+                Adegan di atas adalah alur produknya: antrean bergerak, konsultasi ditranskrip, draf catatan tersusun, dokter menyetujui. Arahkan kursor untuk menjeda, klik garis bawah untuk berpindah adegan.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-6">
-                <a href="/dashboard" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
-                  Lihat satu hari di klinik
-                  <ArrowRight aria-hidden className="h-4 w-4" />
-                </a>
-                <a href="#pertanyaan" className="font-bold underline decoration-coral-500 decoration-2 underline-offset-4 hover:text-coral-600">
-                  Pertanyaan umum
-                </a>
-              </div>
             </motion.div>
-            <ParallaxCard />
           </section>
-
 
           <section aria-label="Satu riwayat pasien" className="mx-auto w-full max-w-6xl px-6 pb-20">
             <div className="border-y-2 border-ink-900 py-8">
