@@ -153,3 +153,5 @@ html { scroll-behavior: smooth; }
   --color-teal-deep: #14635d;
   --color-teal-soft: #d9ede8;
 }
+html { scroll-padding-top: 88px; }
+body { overflow-x: hidden; }

@@ -349,7 +349,7 @@ export function App() {
   const apiStatus = useApiStatus();
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-cream-50 font-sans text-ink-900">
+      <div className="min-h-dvh bg-cream-50 font-sans text-ink-900">
         <header className="border-b border-ink-900/10">
           <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
             <a href="#" className="flex items-center gap-2.5 font-display text-[22px] font-bold tracking-tight">

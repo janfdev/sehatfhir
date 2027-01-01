@@ -255,3 +255,10 @@ rekam FHIR R4, dashboard operasional — modul bertahap di samping
 sistem existing, bukan pengganti. Landing: section masalah yang
 diselesaikan + fitur unggulan bervisualisasi (antrean obat, waveform
 scribe, chip resource FHIR, grafik kunjungan), tombol rounded-full.
+
+## 19. Audit better-layout (1 Jan 2027)
+
+Skill better-layout + responsive-design: viewport-fit=cover,
+scroll-padding-top untuk header sticky, min-h-dvh/h-dvh (bukan vh),
+target sentuh min 44px, min-w-0 pada anak flex teks, shrink-0 ikon,
+breakpoint dari konten (sm/md/lg/xl), drawer off-canvas mobile.

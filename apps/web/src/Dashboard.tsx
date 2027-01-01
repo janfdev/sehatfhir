@@ -244,7 +244,7 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-neutral-50 text-neutral-900">
+    <div className="min-h-dvh overflow-x-hidden bg-neutral-50 text-neutral-900">
       <Toaster position="bottom-right" />
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
@@ -306,7 +306,7 @@ export function Dashboard() {
         ) : null}
       </AnimatePresence>
       <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[220px_1fr]">
-        <aside className="sticky top-0 hidden h-screen overflow-y-auto border-r border-neutral-200/10 px-4 py-8 lg:block">
+        <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-neutral-200/10 px-4 py-8 lg:block">
           <p className="px-3 text-xs font-bold uppercase tracking-widest text-neutral-500">Klinik dr. Ayu</p>
           <nav className="mt-4 grid gap-1" aria-label="Menu dashboard">
             {NAV.map(([label, active], i) => {
