@@ -570,3 +570,8 @@ ael.Decision("hairline_dashboard_template") {
 impl.Bind(ref.component("data_layer").operation("persist_validated_resource")) {
     code = [impl.symbol("PostgresFhirRepository::create")]
 }
+
+ael.Requirement("ops_modules") {
+    title = "Operational modules"
+    statement = "Schedule per poli, medicine stock with low-stock flags, owner report summary, queue call screen, transaction Bundle, and Patient $everything are available as staged support modules."
+}

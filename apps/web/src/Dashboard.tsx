@@ -128,12 +128,15 @@ const NAV = [
   { view: "pasien", label: "Pasien", roles: ["admin", "doctor", "nurse"] },
   { view: "ruang-periksa", label: "Ruang periksa", roles: ["admin", "doctor"] },
   { view: "resep", label: "Resep & farmasi", roles: ["admin", "doctor", "pharmacist"] },
+  { view: "jadwal", label: "Jadwal poli", roles: ["admin", "doctor", "nurse"] },
+  { view: "stok", label: "Stok obat", roles: ["admin", "pharmacist"] },
+  { view: "layar", label: "Layar panggilan", roles: ["admin", "doctor", "nurse", "pharmacist"] },
   { view: "laporan", label: "Laporan", roles: ["admin", "doctor"] },
   { view: "waiting-list", label: "Daftar tunggu demo", roles: ["admin"] },
   { view: "pengaturan", label: "Pengaturan", roles: ["admin", "doctor", "nurse", "pharmacist"] },
 ] as const;
 type View = (typeof NAV)[number]["view"];
-const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, BadgeCheck, Community, Pause];
+const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, Community, Pause];
 
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -142,6 +145,14 @@ export function Dashboard() {
   const [online, setOnline] = useState<boolean | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setView] = useState<View>("hari-ini");
+  const [poli, setPoli] = useState<Array<{id:string;name:string;doctor:string;hours:string;room:string}>>([]);
+  const [stock, setStock] = useState<Array<{id:string;name:string;unit:string;stock:number;min:number}>>([]);
+  const [report, setReport] = useState<{totalVisits:number;byStatus:Record<string,number>;topDiagnoses:Array<{name:string;count:number}>}|null>(null);
+  useEffect(() => {
+    fetch(`${API}/api/poli`).then((r) => r.json()).then((d) => setPoli(d.poli ?? [])).catch(() => {});
+    fetch(`${API}/api/stock`).then((r) => r.json()).then((d) => setStock(d.stock ?? [])).catch(() => {});
+    fetch(`${API}/api/reports/summary`).then((r) => r.json()).then(setReport).catch(() => {});
+  }, []);
   const [waitlistRows, setWaitlistRows] = useState<Array<{name:string;clinic:string;email:string}>>([]);
   const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
     try { return JSON.parse(localStorage.getItem("sehatfhir-user") ?? "null"); } catch { return null; }
@@ -569,6 +580,44 @@ export function Dashboard() {
               <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{meds.length}</span><span className="block text-sm text-neutral-500">Resep farmasi</span></p>
               <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{done}</span><span className="block text-sm text-neutral-500">Selesai diperiksa</span></p>
             </div>
+          </section>
+        ) : null}
+        
+        {view === "jadwal" ? (
+          <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {poli.map((p) => (
+              <div key={p.id} className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+                <p className="font-display text-xl font-bold">{p.name}</p>
+                <p className="mt-1 text-sm text-neutral-500">{p.doctor}</p>
+                <p className="mt-3 text-sm font-semibold">{p.hours} · {p.room}</p>
+              </div>
+            ))}
+          </section>
+        ) : null}
+        {view === "stok" ? (
+          <section className="mt-8 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
+            <table className="w-full text-left text-sm">
+              <thead><tr className="border-b border-neutral-200 text-neutral-500"><th className="px-5 py-3">Obat</th><th className="px-5 py-3">Stok</th><th className="px-5 py-3">Minimum</th><th className="px-5 py-3">Status</th></tr></thead>
+              <tbody>{stock.map((m) => (
+                <tr key={m.id} className="border-b border-neutral-100">
+                  <td className="px-5 py-3 font-semibold">{m.name}</td>
+                  <td className="px-5 py-3">{m.stock} {m.unit}</td>
+                  <td className="px-5 py-3">{m.min}</td>
+                  <td className="px-5 py-3">{m.stock < m.min ? <span className="font-bold text-red-600">Hampir habis</span> : <span className="font-semibold text-teal-700">Aman</span>}</td>
+                </tr>))}</tbody>
+            </table>
+          </section>
+        ) : null}
+        {view === "layar" ? (
+          <section className="mt-8 rounded-3xl bg-neutral-900 p-8 text-center text-white">
+            <p className="text-sm font-bold uppercase tracking-[0.3em] text-teal-300">Sedang dipanggil</p>
+            {encounters.filter((e) => e.status === "arrived" || e.status === "in-progress").slice(0, 3).map((e) => (
+              <div key={e.id} className="mt-6">
+                <p className="font-display text-7xl font-bold">{e.queueNumber}</p>
+                <p className="mt-1 text-xl">{e.subject?.display}</p>
+              </div>
+            ))}
+            {encounters.every((e) => e.status !== "arrived" && e.status !== "in-progress") ? <p className="mt-6 text-lg">Belum ada panggilan.</p> : null}
           </section>
         ) : null}
         {view === "waiting-list" ? (

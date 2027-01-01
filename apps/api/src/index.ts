@@ -181,3 +181,69 @@ export default {
   port,
   fetch: app.fetch,
 };
+
+// --- staged features (2027-01-01): schedule, stock, reports, call screen, bundle
+const POLI = [
+  { id: "umum", name: "Poli Umum", doctor: "dr. Ayu Lestari", hours: "08.00–12.00", room: "Ruang 1" },
+  { id: "anak", name: "Poli Anak", doctor: "dr. Bimo Prasetyo", hours: "08.00–11.00", room: "Ruang 2" },
+  { id: "gigi", name: "Poli Gigi", doctor: "drg. Sinta Maharani", hours: "09.00–13.00", room: "Ruang 3" },
+  { id: "kandungan", name: "Poli Kandungan", doctor: "dr. Ratna Wijaya", hours: "10.00–14.00", room: "Ruang 4" },
+];
+const STOCK = [
+  { id: "parasetamol", name: "Parasetamol 500 mg", unit: "tablet", stock: 420, min: 100 },
+  { id: "amoksisilin", name: "Amoksisilin 500 mg", unit: "kapsul", stock: 86, min: 100 },
+  { id: "antasida", name: "Antasida DOEN", unit: "tablet", stock: 210, min: 80 },
+  { id: "cetirizine", name: "Cetirizine 10 mg", unit: "tablet", stock: 64, min: 60 },
+  { id: "omeprazol", name: "Omeprazol 20 mg", unit: "kapsul", stock: 38, min: 60 },
+  { id: "vitamin-c", name: "Vitamin C 500 mg", unit: "tablet", stock: 530, min: 100 },
+];
+app.get("/api/poli", (c) => c.json({ poli: POLI }));
+app.get("/api/stock", (c) => c.json({ stock: STOCK }));
+app.get("/api/reports/summary", async (c) => {
+  const encounters = (await searchClinical(repo, "Encounter")).body as { entry?: unknown[] };
+  const conditions = (await searchClinical(repo, "Condition")).body as { entry?: unknown[] };
+  const entries = (encounters.entry ?? []) as Array<{ resource: { status?: string } }>;
+  const byStatus: Record<string, number> = {};
+  for (const e of entries) byStatus[e.resource.status ?? "?"] = (byStatus[e.resource.status ?? "?"] ?? 0) + 1;
+  const dx: Record<string, number> = {};
+  for (const e of ((conditions.entry ?? []) as Array<{ resource: { code?: { text?: string } } }>)) {
+    const t = e.resource.code?.text ?? "Lainnya"; dx[t] = (dx[t] ?? 0) + 1;
+  }
+  return c.json({ totalVisits: entries.length, byStatus, topDiagnoses: Object.entries(dx).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, count]) => ({ name, count })) });
+});
+app.get("/api/queue/call-screen", async (c) => {
+  const encounters = (await searchClinical(repo, "Encounter")).body as { entry?: unknown[] };
+  const entries = ((encounters.entry ?? []) as Array<{ resource: { status?: string; queueNumber?: string; subject?: { display?: string } } }>)
+    .filter((e) => e.resource.status === "arrived" || e.resource.status === "in-progress")
+    .map((e) => ({ queue: e.resource.queueNumber, patient: e.resource.subject?.display, status: e.resource.status }));
+  return c.json({ nowCalling: entries });
+});
+app.get("/api/fhir/Patient/:id/$everything", async (c) => {
+  const id = c.req.param("id");
+  const patientRes = await getPatient(repo, id); const patient = patientRes.status === 200 ? patientRes.body : null;
+  if (!patient) return c.json(patientRes.body, 404);
+  const types = ["Encounter", "Observation", "Condition", "MedicationRequest", "Composition"] as const;
+  const entry: unknown[] = [{ resource: patient }];
+  for (const t of types) {
+    const bundle = (await searchClinical(repo, t, id)).body as { entry?: unknown[] };
+    for (const e of (bundle.entry ?? []) as Array<{ resource: unknown }>) entry.push({ resource: e.resource });
+  }
+  return c.json({ resourceType: "Bundle", type: "searchset", total: entry.length, entry }, 200, { "content-type": "application/fhir+json" });
+});
+app.post("/api/fhir/Bundle", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  if (!body || body.resourceType !== "Bundle" || !Array.isArray(body.entry)) {
+    return c.json({ resourceType: "OperationOutcome", issue: [{ severity: "error", code: "invalid", diagnostics: "Bundle with entry[] required" }] }, 422);
+  }
+  const saved: unknown[] = [];
+  for (const e of body.entry as Array<{ resource?: { resourceType?: string } }>) {
+    const r = e.resource;
+    if (!r?.resourceType) return c.json({ resourceType: "OperationOutcome", issue: [{ severity: "error", code: "invalid", diagnostics: "entry.resource required" }] }, 422);
+    const result = r.resourceType === "Patient" ? await createPatient(repo, r)
+      : r.resourceType === "Encounter" ? await createEncounter(repo, r)
+      : await createClinical(repo, r);
+    if (result.status >= 400) return c.json(result.body, result.status as never);
+    saved.push({ resource: result.body });
+  }
+  return c.json({ resourceType: "Bundle", type: "transaction-response", entry: saved }, 201, { "content-type": "application/fhir+json" });
+});
