@@ -15,7 +15,26 @@ import { loginSchema, pharmacyPatchSchema, queuePatchSchema, registerSchema, sig
 export const app = new Hono();
 
 // CORS on every route: the web app health-checks /health cross-origin.
-app.use("*", cors());
+app.use("*", cors({ origin: ["https://sehatfhir.abyte.my.id", "http://localhost:5173"] }));
+
+// Auth gate (security audit 2027-01-01): every /api route needs a session,
+// except login and the public waitlist signup.
+app.use("/api/*", async (c, next) => {
+  const path = c.req.path;
+  if (path === "/api/auth/login" || (path === "/api/waitlist" && c.req.method === "POST")) return next();
+  const user = verifyToken((c.req.header("authorization") ?? "").replace("Bearer ", ""));
+  if (!user) return c.json({ error: "Belum masuk." }, 401);
+  const roleRules: Array<[RegExp, string[]]> = [
+    [/^\/api\/waitlist$/, ["admin"]],
+    [/^\/api\/stock$/, ["admin", "pharmacist"]],
+    [/^\/api\/pharmacy/, ["admin", "doctor", "pharmacist"]],
+    [/^\/api\/reports/, ["admin", "doctor"]],
+  ];
+  for (const [re, roles] of roleRules) {
+    if (re.test(path) && !roles.includes(user.role)) return c.json({ error: "Peran Anda tidak berhak mengakses ini." }, 403);
+  }
+  return next();
+});
 
 app.get("/health", (c) => c.json({ status: "ok", service: "sehatfhir-api", storage: storageMode }));
 app.get("/health/db", async (c) => {

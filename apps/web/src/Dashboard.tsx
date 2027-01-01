@@ -17,6 +17,7 @@ import { KanbanBoard } from "./components/kanban-board";
 import { AppShell, AppShellPage } from "./components/app-shell";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
+const authHeaders = () => ({ authorization: `Bearer ${localStorage.getItem("sehatfhir-token") ?? ""}` });
 
 interface Patient {
   id: string;
@@ -149,9 +150,9 @@ export function Dashboard() {
   const [stock, setStock] = useState<Array<{id:string;name:string;unit:string;stock:number;min:number}>>([]);
   const [report, setReport] = useState<{totalVisits:number;byStatus:Record<string,number>;topDiagnoses:Array<{name:string;count:number}>}|null>(null);
   useEffect(() => {
-    fetch(`${API}/api/poli`).then((r) => r.json()).then((d) => setPoli(d.poli ?? [])).catch(() => {});
-    fetch(`${API}/api/stock`).then((r) => r.json()).then((d) => setStock(d.stock ?? [])).catch(() => {});
-    fetch(`${API}/api/reports/summary`).then((r) => r.json()).then(setReport).catch(() => {});
+    fetch(`${API}/api/poli`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setPoli(d.poli ?? [])).catch(() => {});
+    fetch(`${API}/api/stock`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStock(d.stock ?? [])).catch(() => {});
+    fetch(`${API}/api/reports/summary`, { headers: authHeaders() }).then((r) => r.json()).then(setReport).catch(() => {});
   }, []);
   const [waitlistRows, setWaitlistRows] = useState<Array<{name:string;clinic:string;email:string}>>([]);
   const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
@@ -164,17 +165,17 @@ export function Dashboard() {
   const [history, setHistory] = useState<Record<string, unknown[]> | null>(null);
 
   const loadMeds = async () => {
-    try { const r = await fetch(`${API}/api/pharmacy`); const d = await r.json(); setMeds(d.entries ?? []); } catch {}
+    try { const r = await fetch(`${API}/api/pharmacy`, { headers: authHeaders() }); const d = await r.json(); setMeds(d.entries ?? []); } catch {}
   };
   useEffect(() => { void loadMeds(); }, []);
   useEffect(() => {
     if (!selectedId) return;
-    fetch(`${API}/api/patients/${selectedId}/history`).then((r) => r.json()).then((d) => setHistory(d.history)).catch(() => {});
+    fetch(`${API}/api/patients/${selectedId}/history`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setHistory(d.history)).catch(() => {});
   }, [selectedId, meds.length]);
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = await fetch(`${API}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(loginForm) });
+    const r = await fetch(`${API}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify(loginForm) });
     const d = await r.json();
     if (!r.ok) { toast(d.error ?? "Gagal masuk", { type: "error" }); return; }
     localStorage.setItem("sehatfhir-token", d.token);
@@ -184,7 +185,7 @@ export function Dashboard() {
   };
   const register = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = await fetch(`${API}/api/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(reg) });
+    const r = await fetch(`${API}/api/register`, { method: "POST", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify(reg) });
     const d = await r.json();
     if (!r.ok) { toast(d.error ?? "Pendaftaran gagal", { type: "error" }); return; }
     setPatients((prev) => [...prev, d.patient]);
@@ -203,8 +204,8 @@ export function Dashboard() {
     (async () => {
       try {
         const [pRes, eRes] = await Promise.all([
-          fetch(`${API}/api/fhir/Patient`),
-          fetch(`${API}/api/fhir/Encounter`),
+          fetch(`${API}/api/fhir/Patient`, { headers: authHeaders() }),
+          fetch(`${API}/api/fhir/Encounter`, { headers: authHeaders() }),
         ]);
         const pBundle = await pRes.json();
         const eBundle = await eRes.json();
@@ -235,7 +236,7 @@ export function Dashboard() {
     setEncounters((prev) =>
       prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e)),
     );
-    void fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) });
+    void fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) });
     const name = enc.subject?.display ?? "Pasien";
     toast(
       next === "arrived"
@@ -378,7 +379,7 @@ export function Dashboard() {
               cards={encounters.filter((e) => STAGES.some((st) => st.key === e.status)).map((e) => ({ id: e.id, column: e.status, enc: e }))}
               cardLabel={(card) => `${card.enc.queueNumber ?? ""} ${card.enc.subject?.display ?? "Pasien"}`}
               onMove={async (card, to) => {
-                const r = await fetch(`${API}/api/queue/${card.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: to.id }) });
+                const r = await fetch(`${API}/api/queue/${card.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: to.id }) });
                 if (!r.ok) throw new Error("gagal menyimpan");
                 setEncounters((prev) => prev.map((e) => (e.id === card.id ? { ...e, status: to.id } : e)));
                 toast(`${card.enc.queueNumber} → ${to.title}`, { type: "success" });
@@ -396,7 +397,7 @@ export function Dashboard() {
                     <p className="mt-1 font-semibold">{patientName(patient)}</p>
                     <p className="text-sm text-neutral-500">{enc.reasonCode?.[0]?.text}</p>
                     {enc.status !== "finished" ? (
-                      <button type="button" onClick={async (ev) => { ev.stopPropagation(); const next = NEXT[enc.status as Stage]; if (!next) return; const r = await fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) }); if (r.ok) { setEncounters((prev) => prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e))); toast(`${enc.queueNumber} → ${STAGES.find((st) => st.key === next)?.label}`, { type: "success" }); } }} className="mt-3 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800">
+                      <button type="button" onClick={async (ev) => { ev.stopPropagation(); const next = NEXT[enc.status as Stage]; if (!next) return; const r = await fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) }); if (r.ok) { setEncounters((prev) => prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e))); toast(`${enc.queueNumber} → ${STAGES.find((st) => st.key === next)?.label}`, { type: "success" }); } }} className="mt-3 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800">
                         {STAGES.find((st) => st.key === enc.status)?.action}
                       </button>
                     ) : null}
@@ -551,7 +552,7 @@ export function Dashboard() {
                   <button type="button" className="ml-2 min-h-11 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white"
                     onClick={async () => {
                       const next = m.status === "active" ? "on-hold" : "completed";
-                      await fetch(`${API}/api/pharmacy/${m.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) });
+                      await fetch(`${API}/api/pharmacy/${m.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) });
                       void loadMeds();
                     }}>
                     {m.status === "active" ? "Obat siap" : "Sudah diambil"}

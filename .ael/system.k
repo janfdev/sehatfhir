@@ -585,3 +585,13 @@ ael.Decision("dashboard_is_summary") {
         kanban_on_dashboard = "Duplicated the Antrean menu and hid the summary purpose."
     }
 }
+
+ael.Decision("api_auth_gate") {
+    title = "API auth gate and role rules"
+    statement = "Every /api route requires a session token except login and public waitlist signup; waitlist, stock, pharmacy, and reports enforce roles server-side; CORS is limited to the web origin."
+    rationale = "Cloudflare security-audit skill review 2027-01-01: clinical endpoints were reachable without a session and CORS allowed any origin."
+    governs = [ref.component("api_server")]
+    rejected_alternatives = {
+        ui_only_permissions = "Hiding menus does not stop direct API calls."
+    }
+}
