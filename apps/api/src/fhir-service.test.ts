@@ -62,3 +62,27 @@ describe("fhir service", () => {
     expect(response.body).toMatchObject({ resourceType: "Encounter" });
   });
 });
+
+import { createClinical, searchClinical } from "./fhir-service";
+
+describe("clinical resources", () => {
+  it("stores observation, condition, medication and composition for a patient", async () => {
+    const repo = new InMemoryFhirRepository();
+    const created = await createPatient(repo, patientInput);
+    const patientId = (created.body as { id: string }).id;
+    const subject = { reference: `Patient/${patientId}` };
+    const inputs = [
+      { resourceType: "Observation", status: "final", code: { text: "Suhu tubuh" }, subject, valueQuantity: { value: 38.4, unit: "Cel" } },
+      { resourceType: "Condition", code: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10", code: "R50.9", display: "Fever" }] }, subject },
+      { resourceType: "MedicationRequest", status: "active", intent: "order", medicationCodeableConcept: { text: "Parasetamol 500 mg" }, subject, dosageInstruction: [{ text: "3x sehari sesudah makan" }] },
+      { resourceType: "Composition", status: "final", type: { text: "Catatan SOAP" }, subject, date: "2027-01-01T08:36:00+07:00", author: [{ display: "dr. Ayu" }], title: "Catatan kunjungan" },
+    ];
+    for (const input of inputs) {
+      expect((await createClinical(repo, input)).status).toBe(201);
+    }
+    const bundle = await searchClinical(repo, "Observation", patientId);
+    expect(bundle.body).toMatchObject({ resourceType: "Bundle", total: 1 });
+    const invalid = await createClinical(repo, { resourceType: "Observation", status: "final" });
+    expect(invalid.status).toBe(422);
+  });
+});

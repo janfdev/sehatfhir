@@ -1,0 +1,422 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Activity,
+  ArrowRight,
+  BadgeCheck,
+  CalendarCheck,
+  Community,
+  Healthcare,
+  Microphone,
+  Notes,
+  Pause,
+} from "iconoir-react";
+import { ApprovalCard } from "./components/approval-card";
+import { Toaster, toast } from "./components/toast-stack";
+
+const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
+
+interface Patient {
+  id: string;
+  name?: Array<{ given?: string[]; family?: string }>;
+  gender?: string;
+  birthDate?: string;
+  identifier?: Array<{ value?: string }>;
+}
+interface Encounter {
+  id: string;
+  status: string;
+  subject?: { reference?: string; display?: string };
+  reasonCode?: Array<{ text?: string }>;
+  queueNumber?: string;
+}
+
+type Stage = "planned" | "arrived" | "in-progress" | "finished";
+const STAGES: Array<{ key: Stage; label: string; action: string }> = [
+  { key: "planned", label: "Menunggu", action: "Panggil" },
+  { key: "arrived", label: "Dipanggil", action: "Masuk ruang" },
+  { key: "in-progress", label: "Diperiksa", action: "Selesaikan" },
+  { key: "finished", label: "Selesai", action: "" },
+];
+const NEXT: Record<Stage, Stage | null> = {
+  planned: "arrived",
+  arrived: "in-progress",
+  "in-progress": "finished",
+  finished: null,
+};
+
+const TRANSCRIPT = [
+  ["dr. Ayu", "Sudah berapa hari demamnya, Pak Budi?"],
+  ["Budi", "Dua hari, Dok. Badan pegal, tenggorokan agak sakit."],
+  ["dr. Ayu", "Suhu 38,4, tensi 120/80. Tenggorokan kemerahan, paru bersih."],
+  ["dr. Ayu", "Kita beri parasetamol tiga kali sehari sesudah makan. Istirahat cukup, kembali bila demam lewat tiga hari."],
+] as const;
+
+const SOAP = [
+  ["Keluhan", "Demam dua hari, badan pegal, tenggorokan sakit."],
+  ["Pemeriksaan", "Suhu 38,4 °C · Tensi 120/80 · Tenggorokan kemerahan · Paru bersih."],
+  ["Diagnosis", "Demam, dugaan infeksi saluran napas atas (R50.9)."],
+  ["Rencana", "Parasetamol 500 mg 3× sehari sesudah makan. Istirahat. Kontrol bila demam > 3 hari."],
+] as const;
+
+function patientName(p?: Patient): string {
+  const n = p?.name?.[0];
+  return [n?.given?.join(" "), n?.family].filter(Boolean).join(" ") || "Pasien";
+}
+function age(birthDate?: string): string {
+  if (!birthDate) return "";
+  const years = Math.floor((Date.now() - Date.parse(birthDate)) / 31557600000);
+  return `${years} tahun`;
+}
+
+function CountUp({ value }: { value: number }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 700);
+      setShown(Math.round(value * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{shown}</>;
+}
+
+type ScribePhase = "idle" | "listening" | "drafting" | "review" | "approved";
+
+export function Dashboard() {
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [encounters, setEncounters] = useState<Encounter[]>([]);
+  const [selectedId, setSelectedId] = useState<string>("budi");
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [phase, setPhase] = useState<ScribePhase>("idle");
+  const [lines, setLines] = useState(0);
+  const [typed, setTyped] = useState(0);
+  const [soapShown, setSoapShown] = useState(0);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [pRes, eRes] = await Promise.all([
+          fetch(`${API}/api/fhir/Patient`),
+          fetch(`${API}/api/fhir/Encounter`),
+        ]);
+        const pBundle = await pRes.json();
+        const eBundle = await eRes.json();
+        setPatients((pBundle.entry ?? []).map((e: { resource: Patient }) => e.resource));
+        setEncounters((eBundle.entry ?? []).map((e: { resource: Encounter }) => e.resource));
+        setOnline(true);
+      } catch {
+        setOnline(false);
+      }
+    })();
+    return () => timers.current.forEach(clearTimeout);
+  }, []);
+
+  const patientById = useMemo(
+    () => new Map(patients.map((p) => [p.id, p])),
+    [patients],
+  );
+  const selected = patientById.get(selectedId);
+  const selectedEncounter = encounters.find(
+    (e) => e.subject?.reference === `Patient/${selectedId}`,
+  );
+  const waiting = encounters.filter((e) => e.status === "planned" || e.status === "arrived").length;
+  const done = encounters.filter((e) => e.status === "finished").length;
+
+  const advance = (enc: Encounter) => {
+    const next = NEXT[enc.status as Stage];
+    if (!next) return;
+    setEncounters((prev) =>
+      prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e)),
+    );
+    const name = enc.subject?.display ?? "Pasien";
+    toast(
+      next === "arrived"
+        ? `${enc.queueNumber} dipanggil — ${name}`
+        : next === "in-progress"
+          ? `${name} masuk ruang periksa`
+          : `${name} selesai, resep tercetak`,
+      { type: "success" },
+    );
+  };
+
+  const startScribe = () => {
+    timers.current.forEach(clearTimeout);
+    setPhase("listening");
+    setLines(0);
+    setTyped(0);
+    setSoapShown(0);
+    let at = 600;
+    TRANSCRIPT.forEach(([, text], i) => {
+      timers.current.push(
+        window.setTimeout(() => {
+          setLines(i + 1);
+          setTyped(0);
+          const chars = text.length;
+          for (let c = 1; c <= chars; c += 2) {
+            timers.current.push(window.setTimeout(() => setTyped(c), c * 22));
+          }
+        }, at),
+      );
+      at += text.length * 22 + 900;
+    });
+    timers.current.push(window.setTimeout(() => setPhase("drafting"), at));
+    SOAP.forEach((_, i) => {
+      timers.current.push(window.setTimeout(() => setSoapShown(i + 1), at + 500 + i * 650));
+    });
+    timers.current.push(
+      window.setTimeout(() => setPhase("review"), at + 500 + SOAP.length * 650 + 300),
+    );
+  };
+
+  const approve = async () => {
+    setPhase("approved");
+    try {
+      const subject = { reference: `Patient/${selectedId}` };
+      const encounter = { reference: `Encounter/${selectedEncounter?.id ?? ""}` };
+      const posts: Array<[string, unknown]> = [
+        ["Observation", { resourceType: "Observation", status: "final", code: { text: "Suhu tubuh" }, subject, encounter, valueQuantity: { value: 38.4, unit: "Cel" } }],
+        ["Condition", { resourceType: "Condition", clinicalStatus: { text: "active" }, code: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10", code: "R50.9", display: "Fever" }], text: "Demam" }, subject, encounter }],
+        ["MedicationRequest", { resourceType: "MedicationRequest", status: "active", intent: "order", medicationCodeableConcept: { text: "Parasetamol 500 mg" }, subject, encounter, dosageInstruction: [{ text: "3x sehari sesudah makan" }] }],
+        ["Composition", { resourceType: "Composition", status: "final", type: { text: "Catatan SOAP" }, subject, encounter, date: new Date().toISOString(), author: [{ display: "dr. Ayu" }], title: `Catatan kunjungan ${patientName(selected)}`, section: SOAP.map(([title, text]) => ({ title, text: { status: "generated", div: `<div>${text}</div>` } })) }],
+      ];
+      for (const [type, body] of posts) {
+        await fetch(`${API}/api/fhir/${type}`, {
+          method: "POST",
+          headers: { "content-type": "application/fhir+json" },
+          body: JSON.stringify(body),
+        });
+      }
+      toast("Catatan tersimpan ke riwayat pasien", { type: "success" });
+    } catch {
+      toast("Catatan belum tersimpan — periksa koneksi", { type: "error" });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-cream-50 text-ink-900">
+      <Toaster position="bottom-right" />
+      <header className="border-b-2 border-ink-900">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <a href="/" className="flex items-center gap-2.5 font-display text-[22px] font-bold tracking-tight">
+            <img src="/logo-mark.svg" alt="" aria-hidden className="h-9 w-9" />
+            SehatFHIR
+          </a>
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-500">
+            <span aria-hidden className={`h-2 w-2 rounded-full ${online ? "bg-emerald-600" : online === false ? "bg-red-500" : "bg-amber-400"}`} />
+            {online ? "Sistem aktif" : online === false ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
+            <span className="ml-4 font-display text-base font-bold text-ink-900">Selasa pagi, klinik dr. Ayu</span>
+          </p>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-7xl px-6 py-8">
+        <section className="grid gap-4 sm:grid-cols-3">
+          {[
+            [<Community key="i" className="h-6 w-6" />, encounters.length, "Pasien hari ini"],
+            [<CalendarCheck key="i" className="h-6 w-6" />, waiting, "Menunggu giliran"],
+            [<BadgeCheck key="i" className="h-6 w-6" />, done, "Selesai diperiksa"],
+          ].map(([icon, value, label]) => (
+            <div key={String(label)} className="flex items-center gap-4 border-2 border-ink-900 bg-white p-5 shadow-[5px_5px_0_0_#21313a]">
+              <span className="text-coral-600">{icon}</span>
+              <p>
+                <span className="font-display text-4xl font-bold"><CountUp value={Number(value)} /></span>
+                <span className="block text-sm font-medium text-ink-500">{label}</span>
+              </p>
+            </div>
+          ))}
+        </section>
+
+        <section aria-label="Papan antrean" className="mt-10">
+          <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
+          <p className="mt-1 text-sm text-ink-500">Klik kartu untuk membuka pasiennya. Tombolnya memindahkan antrean ke tahap berikutnya.</p>
+          <div className="mt-5 grid gap-4 md:grid-cols-4">
+            {STAGES.map((stage) => (
+              <div key={stage.key} className="border-t-4 border-ink-900 bg-cream-100/60 p-3">
+                <p className="px-1 pb-3 font-display font-bold uppercase tracking-wide">{stage.label}</p>
+                <div className="grid gap-3">
+                  <AnimatePresence>
+                    {encounters
+                      .filter((e) => e.status === stage.key)
+                      .map((enc) => {
+                        const pid = enc.subject?.reference?.replace("Patient/", "") ?? "";
+                        const patient = patientById.get(pid);
+                        return (
+                          <motion.article
+                            key={enc.id}
+                            layout
+                            initial={{ opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.96 }}
+                            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                            className={`cursor-pointer border-2 bg-white p-4 ${selectedId === pid ? "border-coral-600 shadow-[4px_4px_0_0_#e4572e]" : "border-ink-900"}`}
+                            onClick={() => setSelectedId(pid)}
+                          >
+                            <p className="flex items-baseline justify-between">
+                              <span className="font-display text-xl font-bold">{enc.queueNumber}</span>
+                              <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">{patient?.identifier?.[0]?.value}</span>
+                            </p>
+                            <p className="mt-1 font-semibold">{patientName(patient)}</p>
+                            <p className="text-sm text-ink-500">{enc.reasonCode?.[0]?.text}</p>
+                            {stage.action ? (
+                              <button
+                                type="button"
+                                onClick={(ev) => { ev.stopPropagation(); advance(enc); }}
+                                className="mt-3 inline-flex items-center gap-1.5 bg-ink-900 px-3 py-1.5 text-sm font-bold text-white hover:bg-coral-600"
+                              >
+                                {stage.action} <ArrowRight className="h-4 w-4" />
+                              </button>
+                            ) : (
+                              <p className="mt-3 inline-block rotate-[-3deg] border-2 border-teal-deep px-2 py-0.5 text-[11px] font-bold uppercase tracking-widest text-teal-deep">Selesai</p>
+                            )}
+                          </motion.article>
+                        );
+                      })}
+                  </AnimatePresence>
+                  {encounters.every((e) => e.status !== stage.key) ? (
+                    <p className="px-1 py-4 text-sm text-ink-500">Tidak ada pasien di tahap ini.</p>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="border-2 border-ink-900 bg-white p-6 shadow-[6px_6px_0_0_#21313a]">
+            <p className="flex items-center gap-2 font-display text-xl font-bold">
+              <Healthcare className="h-6 w-6 text-teal-deep" /> Ruang periksa
+            </p>
+            <div className="mt-5 border-b border-dotted border-ink-900/30 pb-4">
+              <p className="font-display text-3xl font-bold">{patientName(selected)}</p>
+              <p className="mt-1 text-sm text-ink-500">
+                {selected?.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(selected?.birthDate)} · Kartu {selected?.identifier?.[0]?.value} · Antrean {selectedEncounter?.queueNumber}
+              </p>
+              <p className="mt-2 font-medium">{selectedEncounter?.reasonCode?.[0]?.text}</p>
+            </div>
+
+            <div className="mt-5 flex items-center gap-4">
+              <button
+                type="button"
+                onClick={startScribe}
+                disabled={phase === "listening" || phase === "drafting"}
+                className="inline-flex items-center gap-2 bg-coral-500 px-5 py-3 font-bold text-white hover:bg-coral-600 disabled:opacity-60"
+              >
+                {phase === "listening" ? <Pause className="h-5 w-5" /> : <Microphone className="h-5 w-5" />}
+                {phase === "listening" ? "Mendengarkan…" : phase === "drafting" ? "Menyusun draf…" : "Mulai konsultasi"}
+              </button>
+              <div aria-hidden className="flex h-10 items-center gap-1">
+                {Array.from({ length: 24 }).map((_, i) => (
+                  <motion.span
+                    key={i}
+                    className="w-1 rounded bg-teal-deep"
+                    animate={
+                      phase === "listening"
+                        ? { height: [6, 10 + ((i * 7) % 26), 8, 14 + ((i * 11) % 22), 6] }
+                        : { height: 6 }
+                    }
+                    transition={
+                      phase === "listening"
+                        ? { duration: 0.9, repeat: Infinity, delay: i * 0.045, ease: "easeInOut" }
+                        : { duration: 0.3 }
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+            <p className="mt-3 flex items-center gap-2 text-sm text-ink-500">
+              <Activity className="h-4 w-4" />
+              AI mendengar dan menyusun draf. Audio tidak disimpan. Dokter yang menyetujui.
+            </p>
+
+            <div className="mt-6 grid gap-3" aria-live="polite">
+              {TRANSCRIPT.slice(0, lines).map(([speaker, text], i) => (
+                <motion.p
+                  key={speaker + i}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`max-w-[92%] px-4 py-3 text-[15px] leading-relaxed ${speaker === "dr. Ayu" ? "justify-self-start bg-sky-soft" : "justify-self-end bg-apricot-300/50"}`}
+                >
+                  <span className="mb-0.5 block text-xs font-bold uppercase tracking-wider text-ink-500">{speaker}</span>
+                  {i === lines - 1 && phase === "listening" ? text.slice(0, typed) : text}
+                  {i === lines - 1 && phase === "listening" ? <span className="animate-pulse">▍</span> : null}
+                </motion.p>
+              ))}
+              {phase === "idle" ? (
+                <p className="border border-dashed border-ink-900/30 p-4 text-sm text-ink-500">
+                  Tekan "Mulai konsultasi" untuk melihat alurnya: suara menjadi transkrip, transkrip menjadi draf catatan, draf menunggu persetujuan dokter.
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="relative border-2 border-ink-900 bg-cream-100/70 p-6">
+            <p className="flex items-center gap-2 font-display text-xl font-bold">
+              <Notes className="h-6 w-6 text-coral-600" /> Catatan kunjungan
+            </p>
+            {phase === "idle" || phase === "listening" ? (
+              <p className="mt-5 text-ink-500">
+                {phase === "listening" ? "Draf akan tersusun begitu konsultasi selesai…" : "Belum ada draf. Catatan lahir dari konsultasi, bukan dari formulir kosong."}
+              </p>
+            ) : (
+              <>
+                <div className="mt-5 grid gap-4">
+                  {SOAP.slice(0, soapShown).map(([title, text]) => (
+                    <motion.div
+                      key={title}
+                      initial={{ opacity: 0, x: 24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ type: "spring", stiffness: 260, damping: 26 }}
+                      className="border-l-4 border-teal-deep bg-white p-4"
+                    >
+                      <p className="text-xs font-bold uppercase tracking-widest text-teal-deep">{title}</p>
+                      <p className="mt-1 leading-relaxed">{text}</p>
+                    </motion.div>
+                  ))}
+                </div>
+                {phase === "review" ? (
+                  <div className="mt-6">
+                    <ApprovalCard
+                      title="Simpan catatan ini ke riwayat pasien?"
+                      description="Draf disusun AI dari konsultasi. Periksa dulu — yang tersimpan adalah yang dokter setujui."
+                      details={[
+                        { label: "Pasien", value: patientName(selected) },
+                        { label: "Diagnosis", value: "Demam (R50.9)" },
+                        { label: "Resep", value: "Parasetamol 500 mg, 3× sehari" },
+                      ]}
+                      approveLabel="Setujui & simpan"
+                      denyLabel="Tolak draf"
+                      onApprove={approve}
+                      onDeny={() => { setPhase("idle"); setSoapShown(0); setLines(0); toast("Draf ditolak, tidak ada yang tersimpan", { type: "info" }); }}
+                    />
+                  </div>
+                ) : null}
+                {phase === "approved" ? (
+                  <motion.p
+                    initial={{ scale: 1.7, rotate: -16, opacity: 0 }}
+                    animate={{ scale: 1, rotate: -6, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                    className="mt-8 inline-block border-4 border-teal-deep px-4 py-2 font-display text-xl font-bold uppercase tracking-widest text-teal-deep"
+                  >
+                    Disetujui dokter
+                  </motion.p>
+                ) : null}
+              </>
+            )}
+          </div>
+        </section>
+
+        <footer className="mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink-900/15 py-6 text-sm font-semibold">
+          <a href="/" className="underline underline-offset-4">Kembali ke beranda</a>
+          <a href="https://github.com/janfdev" className="underline underline-offset-4">GitHub — janfdev</a>
+          <a href="https://www.linkedin.com/in/rizqinoorfauzan/" className="underline underline-offset-4">LinkedIn — Rizqi Noor Fauzan</a>
+        </footer>
+      </main>
+    </div>
+  );
+}

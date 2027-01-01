@@ -178,7 +178,7 @@ export function App() {
                 <span aria-hidden className={`h-2 w-2 rounded-full ${apiStatus === "online" ? "bg-emerald-600" : apiStatus === "offline" ? "bg-red-500" : "bg-amber-400"}`} />
                 {apiStatus === "online" ? "Sistem aktif" : apiStatus === "offline" ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
               </p>
-              <a href="#hari-ini" className="bg-ink-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-coral-600">
+              <a href="/dashboard" className="bg-ink-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-coral-600">
                 Masuk dashboard
               </a>
             </div>
@@ -199,7 +199,7 @@ export function App() {
                 Dashboard klinik tempat pendaftaran, kunjungan, hasil, resep, dan catatan tinggal dalam satu riwayat. AI menyusun drafnya. Dokter yang menyetujuinya.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-6">
-                <a href="#hari-ini" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
+                <a href="/dashboard" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
                   Lihat satu hari di klinik
                   <ArrowRight aria-hidden className="h-4 w-4" />
                 </a>
@@ -328,7 +328,7 @@ export function App() {
                 <p className="leading-relaxed text-emerald-50/85">
                   Antrean, ruang periksa, resep, dan catatan — satu layar untuk seluruh hari klinik Anda.
                 </p>
-                <a href="#hari-ini" className="mt-7 inline-block bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
+                <a href="/dashboard" className="mt-7 inline-block bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
                   Masuk dashboard
                 </a>
                 <div className="mt-10 rotate-[-1.5deg] bg-cream-50 p-5 text-ink-900 shadow-xl">

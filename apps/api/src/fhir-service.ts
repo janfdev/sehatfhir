@@ -110,3 +110,28 @@ export async function searchPatients(
     },
   };
 }
+
+export function createClinical(
+  repo: FhirRepository,
+  input: unknown,
+): Promise<FhirResponse> {
+  return createResource(repo, input as FhirResource);
+}
+
+export async function searchClinical(
+  repo: FhirRepository,
+  resourceType: FhirResource["resourceType"],
+  patient?: string,
+): Promise<FhirResponse> {
+  const resources = await repo.search(resourceType, { patient });
+  await repo.appendAudit({ ...LOCAL_ACTOR, action: "search", resourceType });
+  return {
+    status: 200,
+    body: {
+      resourceType: "Bundle",
+      type: "searchset",
+      total: resources.length,
+      entry: resources.map((resource) => ({ resource })),
+    },
+  };
+}

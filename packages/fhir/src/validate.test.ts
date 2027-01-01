@@ -67,7 +67,7 @@ describe("encounter validation", () => {
 
 describe("resource dispatch", () => {
   it("rejects unsupported resource types", () => {
-    const result = validateResource({ resourceType: "Observation" });
+    const result = validateResource({ resourceType: "AllergyIntolerance" });
     expect(result.valid).toBe(false);
     expect(result.issues[0].code).toBe("not-supported");
   });

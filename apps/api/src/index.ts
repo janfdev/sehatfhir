@@ -1,9 +1,11 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import {
+  createClinical,
   createEncounter,
   createPatient,
   getPatient,
+  searchClinical,
   searchPatients,
 } from "./fhir-service";
 import { fhirJson } from "./respond";
@@ -25,6 +27,11 @@ app.get("/", (c) =>
       "GET /api/fhir/Patient?name=&identifier=",
       "GET /api/fhir/Patient/:id",
       "POST /api/fhir/Encounter",
+      "POST /api/fhir/Observation",
+      "POST /api/fhir/Condition",
+      "POST /api/fhir/MedicationRequest",
+      "POST /api/fhir/Composition",
+      "GET /api/fhir/:type?patient=<id>",
     ],
   }),
 );
@@ -51,6 +58,24 @@ app.post("/api/fhir/Encounter", async (c) => {
   const input: unknown = await c.req.json().catch(() => null);
   return fhirJson(await createEncounter(repo, input));
 });
+
+for (const type of [
+  "Encounter",
+  "Observation",
+  "Condition",
+  "MedicationRequest",
+  "Composition",
+] as const) {
+  if (type !== "Encounter") {
+    app.post(`/api/fhir/${type}`, async (c) => {
+      const input: unknown = await c.req.json().catch(() => null);
+      return fhirJson(await createClinical(repo, input));
+    });
+  }
+  app.get(`/api/fhir/${type}`, async (c) => {
+    return fhirJson(await searchClinical(repo, type, c.req.query("patient")));
+  });
+}
 
 const port = Number(process.env.PORT ?? 3001);
 

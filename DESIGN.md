@@ -208,3 +208,15 @@ week-calendar tersedia bila dibutuhkan. EasyUI dicek: advanced-data-table,
 combobox, form, agenda-card cocok sebagai cadangan, tapi Hairline sudah
 menutup kebutuhan tanpa dependensi gerak kedua. Landing: parallax halus
 kartu berobat vs tiket antrean A-014, kartu resep di penutup.
+
+## 14. Dashboard v1 (1 Jan 2027)
+
+`/dashboard`: ringkasan hari klinik (angka berhitung), papan antrean
+empat tahap dengan kartu beranimasi layout (Menunggu/Dipanggil/
+Diperiksa/Selesai), ruang periksa dengan animasi voice scribe —
+gelombang suara, transkrip mengetik per pembicara, draf SOAP tersusun
+bertahap, Hairline approval-card untuk persetujuan dokter, stempel
+"Disetujui dokter" menghentak, toast Hairline. Persetujuan menyimpan
+Observation/Condition/MedicationRequest/Composition nyata ke API.
+Bahasa visual sama dengan landing: krem, tinta, koral, teal, tombol
+persegi, bayangan offset keras.

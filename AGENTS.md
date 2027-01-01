@@ -87,6 +87,10 @@ secara sadar dan jalankan `ael lock`.
 - **Milestone 1 (selesai):** scaffold Bun + Hono + React + Vite, endpoint
   Patient (create/search/read) dan Encounter (create), validator FHIR,
   audit log, spek AEL 39 entitas.
-- **Berikutnya:** Observation/Condition/MedicationRequest, Bundle
-  transaksi, RBAC + sesi, dashboard klinik, adapter PostgreSQL, integrasi
-  provider AI untuk scribe.
+- **Dashboard v1 (1 Jan 2027):** `/dashboard` papan antrean hidup,
+  ruang periksa voice scribe (animasi gelombang + transkrip + draf SOAP
+  + persetujuan dokter + stempel), endpoint Observation/Condition/
+  MedicationRequest/Composition, seed hari klinik fiktif in-memory.
+  Transkrip masih simulasi terjadwal — provider STT/LLM belum dipilih.
+- **Berikutnya:** Bundle transaksi, RBAC + sesi, adapter PostgreSQL,
+  integrasi provider AI untuk scribe, registrasi pasien dari dashboard.

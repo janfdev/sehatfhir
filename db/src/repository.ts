@@ -20,7 +20,7 @@ export interface FhirRepository {
   ): Promise<FhirResource | undefined>;
   search(
     resourceType: FhirResource["resourceType"],
-    filters: { name?: string; identifier?: string },
+    filters: { name?: string; identifier?: string; patient?: string },
   ): Promise<FhirResource[]>;
   appendAudit(entry: Omit<AuditEntry, "at">): Promise<void>;
   listAudit(): Promise<AuditEntry[]>;
@@ -66,7 +66,7 @@ export class InMemoryFhirRepository implements FhirRepository {
 
   async search(
     resourceType: FhirResource["resourceType"],
-    filters: { name?: string; identifier?: string },
+    filters: { name?: string; identifier?: string; patient?: string },
   ): Promise<FhirResource[]> {
     const results: FhirResource[] = [];
     for (const resource of this.store.values()) {
@@ -77,6 +77,10 @@ export class InMemoryFhirRepository implements FhirRepository {
           .join(" ")
           .toLowerCase();
         if (!haystack.includes(filters.name.toLowerCase())) continue;
+      }
+      if (filters.patient) {
+        const subject = (resource as { subject?: { reference?: string } }).subject;
+        if (subject?.reference !== `Patient/${filters.patient}`) continue;
       }
       if (filters.identifier && resource.resourceType === "Patient") {
         const matches = (resource.identifier ?? []).some(

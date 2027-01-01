@@ -242,18 +242,94 @@ export function validateEncounter(input: unknown): ValidationResult {
   return { valid: issues.length === 0, issues };
 }
 
+function hasCode(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (typeof value.text === "string" && value.text.length > 0) return true;
+  return (
+    Array.isArray(value.coding) &&
+    value.coding.some(
+      (coding) => isRecord(coding) && typeof coding.code === "string" && coding.code.length > 0,
+    )
+  );
+}
+
+function patientReference(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.reference === "string" &&
+    /^Patient\/[A-Za-z0-9\-.]{1,64}$/.test(value.reference)
+  );
+}
+
+function validateClinical(
+  input: unknown,
+  type: string,
+  required: Array<[string, (v: unknown) => boolean, string]>,
+): ValidationResult {
+  if (!isRecord(input)) {
+    return { valid: false, issues: [issue("structure", `${type} must be a JSON object`, type)] };
+  }
+  const issues: OperationOutcomeIssue[] = [];
+  checkCommon(input, type, issues);
+  for (const [field, ok, message] of required) {
+    if (!ok(input[field])) issues.push(issue("required", message, `${type}.${field}`));
+  }
+  return { valid: issues.length === 0, issues };
+}
+
+const nonEmpty = (v: unknown) => typeof v === "string" && v.length > 0;
+
+export function validateObservation(input: unknown): ValidationResult {
+  return validateClinical(input, "Observation", [
+    ["status", nonEmpty, "Observation.status is required"],
+    ["code", hasCode, "Observation.code needs text or a coding"],
+    ["subject", patientReference, "Observation.subject must point to Patient/<id>"],
+  ]);
+}
+
+export function validateCondition(input: unknown): ValidationResult {
+  return validateClinical(input, "Condition", [
+    ["code", hasCode, "Condition.code needs text or a coding (ICD-10)"],
+    ["subject", patientReference, "Condition.subject must point to Patient/<id>"],
+  ]);
+}
+
+export function validateMedicationRequest(input: unknown): ValidationResult {
+  return validateClinical(input, "MedicationRequest", [
+    ["status", nonEmpty, "MedicationRequest.status is required"],
+    ["intent", nonEmpty, "MedicationRequest.intent is required"],
+    ["medicationCodeableConcept", hasCode, "MedicationRequest.medicationCodeableConcept is required"],
+    ["subject", patientReference, "MedicationRequest.subject must point to Patient/<id>"],
+  ]);
+}
+
+export function validateComposition(input: unknown): ValidationResult {
+  return validateClinical(input, "Composition", [
+    ["status", nonEmpty, "Composition.status is required"],
+    ["type", hasCode, "Composition.type is required"],
+    ["date", nonEmpty, "Composition.date is required"],
+    ["title", nonEmpty, "Composition.title is required"],
+    ["author", (v) => Array.isArray(v) && v.length > 0, "Composition.author is required"],
+    ["subject", patientReference, "Composition.subject must point to Patient/<id>"],
+  ]);
+}
+
 /** Validate any resource type the MVP currently supports. */
 export function validateResource(input: unknown): ValidationResult {
   if (isRecord(input)) {
     if (input.resourceType === "Patient") return validatePatient(input);
     if (input.resourceType === "Encounter") return validateEncounter(input);
+    if (input.resourceType === "Observation") return validateObservation(input);
+    if (input.resourceType === "Condition") return validateCondition(input);
+    if (input.resourceType === "MedicationRequest") return validateMedicationRequest(input);
+    if (input.resourceType === "Composition") return validateComposition(input);
   }
   return {
     valid: false,
     issues: [
       issue(
         "not-supported",
-        "Only Patient and Encounter are supported in this milestone",
+        "Supported resources: Patient, Encounter, Observation, Condition, MedicationRequest, Composition",
         "resourceType",
       ),
     ],
