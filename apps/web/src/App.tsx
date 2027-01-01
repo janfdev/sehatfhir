@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Check } from "iconoir-react";
 import { FaqAccordion } from "./components/faq-accordion";
 
@@ -134,6 +134,34 @@ function PatientCard() {
   );
 }
 
+function ParallaxCard() {
+  const { scrollY } = useScroll();
+  const cardY = useTransform(scrollY, [0, 600], [0, -36]);
+  const ticketY = useTransform(scrollY, [0, 600], [0, 28]);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.65, delay: 0.15, ease: "easeOut" }}
+      className="relative"
+    >
+      <motion.div
+        aria-hidden
+        style={{ y: ticketY }}
+        className="absolute -bottom-8 -left-4 rotate-[-5deg] bg-apricot-300 px-5 py-3 shadow-lg sm:-left-10"
+      >
+        <p className="text-[11px] font-bold uppercase tracking-widest text-ink-900/70">
+          Nomor antrean
+        </p>
+        <p className="font-display text-3xl font-bold leading-none">A-014</p>
+      </motion.div>
+      <motion.div style={{ y: cardY }}>
+        <PatientCard />
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export function App() {
   const apiStatus = useApiStatus();
   return (
@@ -180,9 +208,7 @@ export function App() {
                 </a>
               </div>
             </motion.div>
-            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.15, ease: "easeOut" }}>
-              <PatientCard />
-            </motion.div>
+            <ParallaxCard />
           </section>
 
           <section id="hari-ini" className="border-y border-ink-900/10 bg-white">
@@ -266,6 +292,14 @@ export function App() {
                 <a href="#hari-ini" className="mt-7 inline-block bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
                   Masuk dashboard
                 </a>
+                <div className="mt-10 rotate-[-1.5deg] bg-cream-50 p-5 text-ink-900 shadow-xl">
+                  <p className="flex items-baseline justify-between border-b border-dotted border-ink-900/30 pb-2">
+                    <span className="font-display font-bold uppercase tracking-wide">Resep</span>
+                    <span className="text-sm text-ink-500">dr. Ayu · Selasa 08.36</span>
+                  </p>
+                  <p className="pt-3 font-semibold">Parasetamol 500 mg — 3× sehari, sesudah makan</p>
+                  <p className="mt-1 text-sm text-ink-500">Istirahat cukup. Kembali bila demam lewat tiga hari.</p>
+                </div>
               </div>
             </div>
           </section>
@@ -293,9 +327,17 @@ export function App() {
               <img src="/logo-mark.svg" alt="" aria-hidden className="h-5 w-5" />
               SehatFHIR — dibuat oleh Rizqi Noor Fauzan
             </p>
-            <a href={REPO_URL} className="font-semibold underline underline-offset-4 hover:text-ink-900">
-              Untuk pengembang
-            </a>
+            <nav className="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+              <a href="https://github.com/janfdev" className="underline underline-offset-4 hover:text-ink-900">
+                GitHub — janfdev
+              </a>
+              <a href="https://www.linkedin.com/in/rizqinoorfauzan/" className="underline underline-offset-4 hover:text-ink-900">
+                LinkedIn — Rizqi Noor Fauzan
+              </a>
+              <a href={REPO_URL} className="underline underline-offset-4 hover:text-ink-900">
+                Kode SehatFHIR
+              </a>
+            </nav>
           </div>
         </footer>
       </div>

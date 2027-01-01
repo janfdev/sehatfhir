@@ -197,3 +197,14 @@ sendiri, bukan template SaaS:
   ikon dekoratif (hanya panah CTA utama + centang catatan).
 - Palet/font/logo tetap: krem, koral, teal dalam, Bricolage Grotesque,
   Plus Jakarta Sans, Iconoir seperlunya.
+
+## 13. Komponen dashboard terpasang + parallax (1 Jan 2027)
+
+Hairline free (MIT) terpasang via shadcn CLI untuk dashboard:
+`approval-card` (persetujuan draf AI oleh dokter), `data-table`
+(daftar pasien/antrean), `date-picker` (tanggal lahir/jadwal),
+`toast-stack` (notifikasi), `dialog` (formulir). Sidebar/app-shell dan
+week-calendar tersedia bila dibutuhkan. EasyUI dicek: advanced-data-table,
+combobox, form, agenda-card cocok sebagai cadangan, tapi Hairline sudah
+menutup kebutuhan tanpa dependensi gerak kedua. Landing: parallax halus
+kartu berobat vs tiket antrean A-014, kartu resep di penutup.
