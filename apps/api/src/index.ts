@@ -13,6 +13,8 @@ export const app = new Hono();
 
 app.use("/api/*", cors());
 
+app.get("/health", (c) => c.json({ status: "ok", service: "sehatfhir-api" }));
+
 app.get("/", (c) =>
   c.json({
     name: "SehatFHIR API",

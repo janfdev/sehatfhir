@@ -53,6 +53,16 @@ curl 'localhost:3001/api/fhir/Patient?name=budi'
 curl localhost:3001/api/fhir/Patient/patient-1
 ```
 
+## Deploy (Coolify)
+
+Dua resource dari repo ini, build pack Dockerfile, base directory `/`:
+
+- BE `sehatfhir-api`: Dockerfile `/apps/api/Dockerfile`, port **3001**,
+  domain `api-sehatfhir.abyte.my.id`, healthcheck `GET /health`
+- FE `sehatfhir-web`: Dockerfile `/apps/web/Dockerfile`, port **8080**,
+  domain `sehatfhir.abyte.my.id`, build arg
+  `VITE_API_URL=https://api-sehatfhir.abyte.my.id`
+
 ## Belum termasuk
 
 RBAC + sesi login, Observation/Condition/MedicationRequest, Bundle transaksi,

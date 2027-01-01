@@ -115,9 +115,22 @@ bun run ael:check   # ael check --depth
 - Target saat ini: test hijau, typecheck bersih, `ael check` 0 error,
   coverage simbol publik 100%.
 
-## 8. Deploy (rencana)
+## 8. Deploy (Coolify)
 
-Belum diputuskan. Kandidat: VPS sendiri (Bun API + static SPA +
-PostgreSQL) atau PaaS + database terkelola. Syarat apa pun pilihannya:
-HTTPS, environment untuk rahasia, database persisten menggantikan
-in-memory, dan label demo/data dummy tetap terlihat.
+Diputuskan 1 Jan 2027: BE dan FE dideploy sebagai dua resource Coolify
+dari repo yang sama (build pack Dockerfile, base directory `/`).
+
+| Resource | Dockerfile | Port container | Domain |
+| --- | --- | --- | --- |
+| BE `sehatfhir-api` | `/apps/api/Dockerfile` | 3001 | `api-sehatfhir.abyte.my.id` |
+| FE `sehatfhir-web` | `/apps/web/Dockerfile` | 8080 | `sehatfhir.abyte.my.id` |
+
+- BE: image `oven/bun:1.4-alpine`, user non-root `bun`, healthcheck
+  `GET /health`, env `PORT=3001`. Repository masih in-memory: data demo
+  hilang saat container restart, sesuai status Milestone 1.
+- FE: build Vite (build arg `VITE_API_URL=https://api-sehatfhir.abyte.my.id`)
+  lalu disajikan nginx unprivileged dengan fallback SPA.
+- Domain `*.abyte.my.id` dimapping lewat Dahono ke port container di
+  atas; HTTPS dari proxy Coolify/Dahono.
+- Label demo/data dummy tetap terlihat; database persisten menyusul
+  bersama adapter PostgreSQL.

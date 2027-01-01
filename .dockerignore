@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.github
+.ael
+*.md
+.env
+.env.local
+apps/web/.env.local
+spek-sehatfhir.md
+AEL-uji-coba.md
