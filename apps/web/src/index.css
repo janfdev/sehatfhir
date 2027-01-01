@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-background: var(--background);
@@ -100,3 +100,18 @@
 }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* SehatFHIR v2: hangat & ramah pengguna (1 Jan 2027) */
+@theme {
+  --font-display: "Bricolage Grotesque Variable", "Plus Jakarta Sans Variable", sans-serif;
+  --color-cream-50: #fff9f1;
+  --color-cream-100: #fdf0dd;
+  --color-ink-900: #21313a;
+  --color-ink-500: #5d6d75;
+  --color-coral-500: #e4572e;
+  --color-coral-600: #c9451f;
+  --color-apricot-300: #f7c59f;
+  --color-sky-soft: #dceef5;
+  --color-teal-deep: #14635d;
+  --color-teal-soft: #d9ede8;
+}

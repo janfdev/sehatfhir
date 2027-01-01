@@ -137,3 +137,22 @@ merek tidak ditiru.
 - **Pola khas:** FAQ dengan jawaban singkat yang bisa dipindai
   ("Bukan", "Tidak pernah", "Belum"), roadmap jujur sudah-jalan vs
   berikutnya, wordmark raksasa terpotong di footer.
+
+## 10. Revisi ramah pengguna (kritik Rizqi, 1 Jan 2027)
+
+"Klinis Tenang" dinilai terlalu template dan terlalu IT: JSON/endpoint di
+landing membuat halaman hanya dipahami anak IT. Revisi:
+
+- **Audiens utama:** dokter, perawat/loket, pemilik klinik, pasien.
+  Bahasa manusia; istilah FHIR/JSON/endpoint tidak tampil di landing
+  (tautan pengembang hanya di CTA penutup).
+- **Font:** Bricolage Grotesque Variable (display, berkarakter) +
+  Plus Jakarta Sans Variable (body, font Indonesia) — menggantikan
+  Fraunces/Inter yang terasa template SaaS.
+- **Warna hangat:** cream `#FFF9F1`, tinta `#21313A`, koral `#E4572E`
+  aksi, aprikot `#F7C59F`, biru langit lembut, teal dalam `#14635D`
+  untuk section janji — menggantikan mint/forest/emas.
+- **Cerita, bukan fitur:** perjalanan Budi (daftar → diperiksa →
+  hasil & resep → catatan dibantu AI) dengan kartu bahasa sehari-hari,
+  badge "Sudah bisa dicoba"/"Sedang dibangun", section untuk-siapa,
+  tiga janji, FAQ bahasa polos.
