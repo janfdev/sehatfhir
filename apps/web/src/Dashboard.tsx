@@ -137,6 +137,45 @@ export function Dashboard() {
   const [selectedId, setSelectedId] = useState<string>("budi");
   const [online, setOnline] = useState<boolean | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
+    try { return JSON.parse(localStorage.getItem("sehatfhir-user") ?? "null"); } catch { return null; }
+  });
+  const [loginForm, setLoginForm] = useState({ email: "ayu@sehatfhir.id", password: "" });
+  const [regOpen, setRegOpen] = useState(false);
+  const [reg, setReg] = useState({ name: "", gender: "female", birthDate: "", complaint: "" });
+  const [meds, setMeds] = useState<Array<Record<string, any>>>([]);
+  const [history, setHistory] = useState<Record<string, unknown[]> | null>(null);
+
+  const loadMeds = async () => {
+    try { const r = await fetch(`${API}/api/pharmacy`); const d = await r.json(); setMeds(d.entries ?? []); } catch {}
+  };
+  useEffect(() => { void loadMeds(); }, []);
+  useEffect(() => {
+    if (!selectedId) return;
+    fetch(`${API}/api/patients/${selectedId}/history`).then((r) => r.json()).then((d) => setHistory(d.history)).catch(() => {});
+  }, [selectedId, meds.length]);
+
+  const login = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = await fetch(`${API}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(loginForm) });
+    const d = await r.json();
+    if (!r.ok) { toast(d.error ?? "Gagal masuk", { type: "error" }); return; }
+    localStorage.setItem("sehatfhir-token", d.token);
+    localStorage.setItem("sehatfhir-user", JSON.stringify(d.user));
+    setUser(d.user);
+    toast(`Selamat datang, ${d.user.name}`, { type: "success" });
+  };
+  const register = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = await fetch(`${API}/api/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(reg) });
+    const d = await r.json();
+    if (!r.ok) { toast(d.error ?? "Pendaftaran gagal", { type: "error" }); return; }
+    setPatients((prev) => [...prev, d.patient]);
+    setEncounters((prev) => [...prev, d.encounter]);
+    setSelectedId(d.patient.id);
+    setRegOpen(false);
+    toast(`Terdaftar — antrean ${d.queueNumber}`, { type: "success" });
+  };
   const [phase, setPhase] = useState<ScribePhase>("idle");
   const [lines, setLines] = useState(0);
   const [typed, setTyped] = useState(0);
@@ -179,6 +218,7 @@ export function Dashboard() {
     setEncounters((prev) =>
       prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e)),
     );
+    void fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) });
     const name = enc.subject?.display ?? "Pasien";
     toast(
       next === "arrived"
@@ -243,6 +283,29 @@ export function Dashboard() {
     }
   };
 
+  if (!user) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-neutral-50 px-4 text-neutral-900">
+        <Toaster position="bottom-right" />
+        <form onSubmit={login} className="w-full max-w-sm rounded-3xl border border-neutral-200 bg-white p-7 shadow-sm">
+          <img src="/logo-mark.svg" alt="" aria-hidden className="h-12 w-12" />
+          <h1 className="mt-4 font-display text-3xl font-bold">Masuk dashboard</h1>
+          <p className="mt-1 text-sm text-neutral-500">Dashboard privat untuk tim klinik dan rumah sakit.</p>
+          <label className="mt-6 block text-sm font-semibold">Email
+            <input required type="email" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+              className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal outline-none focus:border-teal-700" />
+          </label>
+          <label className="mt-4 block text-sm font-semibold">Kata sandi
+            <input required type="password" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+              className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal outline-none focus:border-teal-700" />
+          </label>
+          <button className="mt-6 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white hover:bg-teal-800">Masuk</button>
+          <p className="mt-4 text-xs leading-relaxed text-neutral-500">Akun contoh: ayu@sehatfhir.id / dokter123 · sari@sehatfhir.id / perawat123 · bimo@sehatfhir.id / apotek123 · admin@sehatfhir.id / admin123</p>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-dvh overflow-x-hidden bg-neutral-50 text-neutral-900">
       <Toaster position="bottom-right" />
@@ -261,8 +324,13 @@ export function Dashboard() {
           <p className="hidden items-center gap-2 text-sm font-medium text-neutral-500 sm:flex">
             <span aria-hidden className={`h-2 w-2 rounded-full ${online ? "bg-emerald-600" : online === false ? "bg-red-500" : "bg-amber-400"}`} />
             {online ? "Sistem aktif" : online === false ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
-            <span className="ml-4 font-display text-base font-bold text-ink-900">Selasa pagi, klinik dr. Ayu</span>
+            <span className="ml-4 font-display text-base font-bold text-ink-900">{user.name} · {user.role}</span>
           </p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white hover:bg-teal-800">+ Pasien baru</button>
+            <button type="button" onClick={() => { localStorage.removeItem("sehatfhir-token"); localStorage.removeItem("sehatfhir-user"); setUser(null); }}
+              className="min-h-11 rounded-full border border-neutral-300 px-4 py-2.5 font-semibold">Keluar</button>
+          </div>
         </div>
       </header>
 
@@ -530,8 +598,69 @@ export function Dashboard() {
           <a href="/" className="underline underline-offset-4">Kembali ke beranda</a>
           <span className="text-neutral-500">Dibuat oleh Rizqi Noor Fauzan</span>
         </footer>
+
+        <section aria-label="Antrean pengambilan obat" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+          <h2 className="font-display text-2xl font-bold">Antrean pengambilan obat</h2>
+          <p className="mt-1 text-sm text-neutral-500">Resep dari ruang periksa masuk ke farmasi. Tandai siap, lalu selesai diambil.</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {meds.length === 0 ? <p className="text-neutral-500">Belum ada resep. Setujui catatan dokter untuk membuat resep.</p> : meds.map((m) => (
+              <article key={m.id} className="rounded-2xl border border-neutral-200 p-4">
+                <p className="font-bold">{m.medicationCodeableConcept?.text ?? "Obat"}</p>
+                <p className="text-sm text-neutral-500">{m.subject?.display ?? m.subject?.reference} · {m.dosageInstruction?.[0]?.text ?? ""}</p>
+                <p className="mt-2 inline-block rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
+                  {m.status === "completed" ? "Sudah diambil" : m.status === "on-hold" ? "Siap diambil" : "Sedang disiapkan"}
+                </p>
+                {m.status !== "completed" ? (
+                  <button type="button" className="ml-2 min-h-11 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white"
+                    onClick={async () => {
+                      const next = m.status === "active" ? "on-hold" : "completed";
+                      await fetch(`${API}/api/pharmacy/${m.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) });
+                      void loadMeds();
+                    }}>
+                    {m.status === "active" ? "Obat siap" : "Sudah diambil"}
+                  </button>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section aria-label="Riwayat pasien" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+          <h2 className="font-display text-2xl font-bold">Riwayat {selected ? patientName(selected) : "pasien"}</h2>
+          <div className="mt-4 grid gap-2 text-sm sm:grid-cols-5">
+            {history ? Object.entries(history).map(([type, rows]) => (
+              <p key={type} className="rounded-xl bg-neutral-50 px-3 py-2.5"><span className="font-display text-xl font-bold">{rows.length}</span><span className="block text-neutral-500">{type}</span></p>
+            )) : <p className="text-neutral-500">Memuat riwayat…</p>}
+          </div>
+        </section>
       </main>
       </div>
+
+      <AnimatePresence>
+        {regOpen ? (
+          <>
+            <motion.button type="button" aria-label="Tutup pendaftaran" onClick={() => setRegOpen(false)}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-neutral-900/50" />
+            <motion.form onSubmit={register} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}
+              className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-3xl bg-white p-6 shadow-xl sm:inset-x-0 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
+              <h2 className="font-display text-2xl font-bold">Registrasi pasien baru</h2>
+              <label className="mt-4 block text-sm font-semibold">Nama lengkap
+                <input required value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="block text-sm font-semibold">Jenis kelamin
+                  <select value={reg.gender} onChange={(e) => setReg({ ...reg, gender: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3 py-3 font-normal">
+                    <option value="female">Perempuan</option><option value="male">Laki-laki</option>
+                  </select></label>
+                <label className="block text-sm font-semibold">Tanggal lahir
+                  <input required type="date" value={reg.birthDate} onChange={(e) => setReg({ ...reg, birthDate: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3 py-3 font-normal" /></label>
+              </div>
+              <label className="mt-3 block text-sm font-semibold">Keluhan
+                <input required value={reg.complaint} onChange={(e) => setReg({ ...reg, complaint: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
+              <button className="mt-5 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white">Daftarkan & ambil antrean</button>
+            </motion.form>
+          </>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

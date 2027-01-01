@@ -19,8 +19,7 @@ SATUSEHAT nyata pada MVP.
   Tailwind CSS 4, komponen UI shadcn/Hairline UI
 - **Domain:** `packages/fhir` (tipe + validator FHIR R4, murni tanpa I/O),
   `packages/scribe` (kontrak draf SOAP AI)
-- **Data:** `db/` — skema Drizzle/PostgreSQL + repository. Runtime saat ini
-  masih repository **in-memory**; adapter PostgreSQL belum aktif.
+- **Data:** `db/` — skema Drizzle/PostgreSQL + repository. Adapter PostgreSQL+Drizzle aktif bila `DATABASE_URL` terisi; tanpa itu fallback in-memory. Validasi input API dengan Zod.
 - **Arsitektur:** spek AEL di `.ael/system.k`, diperiksa dengan `ael check`
 
 ## Perintah
@@ -92,5 +91,9 @@ secara sadar dan jalankan `ael lock`.
   + persetujuan dokter + stempel), endpoint Observation/Condition/
   MedicationRequest/Composition, seed hari klinik fiktif in-memory.
   Transkrip masih simulasi terjadwal — provider STT/LLM belum dipilih.
-- **Berikutnya:** Bundle transaksi, RBAC + sesi, adapter PostgreSQL,
-  integrasi provider AI untuk scribe, registrasi pasien dari dashboard.
+- **Tahap fitur (1 Jan 2027):** PostgreSQL+Drizzle adapter, Zod, login+peran
+  (admin/doctor/nurse/pharmacist, akun contoh di layar login), registrasi
+  pasien, antrean tersimpan, antrean farmasi, riwayat pasien, waiting list
+  persisten bila DATABASE_URL terisi.
+- **Berikutnya:** aktifkan DATABASE_URL di Coolify, Bundle transaksi,
+  integrasi provider AI untuk scribe.

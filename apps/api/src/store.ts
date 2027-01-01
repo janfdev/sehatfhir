@@ -1,28 +1,62 @@
-import { InMemoryFhirRepository, type FhirRepository } from "@sehatfhir/db";
+import { eq } from "drizzle-orm";
+import {
+  InMemoryFhirRepository, PostgresFhirRepository, createDb, ensureSchema,
+  users, waitlist, type Db, type FhirRepository,
+} from "@sehatfhir/db";
+import { hashPassword, type Role } from "./auth";
 
-/**
- * Process-wide repository for the local scaffold. Swapping in the
- * Postgres/Drizzle adapter later only changes this file.
- */
-const globalStore = globalThis as typeof globalThis & {
-  sehatfhirRepo?: FhirRepository;
-};
+export interface AppUser { id: string; email: string; name: string; role: Role; passwordHash: string }
+export interface WaitlistRow { name: string; clinic: string; email: string }
 
-export const repo: FhirRepository =
-  globalStore.sehatfhirRepo ?? new InMemoryFhirRepository();
+const url = process.env.DATABASE_URL;
+export const db: Db | null = url ? createDb(url).db : null;
+export const repo: FhirRepository = db ? new PostgresFhirRepository(db) : new InMemoryFhirRepository();
+export const storageMode = db ? "postgres" : "memory";
 
-globalStore.sehatfhirRepo = repo;
+const memoryUsers: AppUser[] = [];
+const memoryWaitlist: WaitlistRow[] = [];
 
-/**
- * Fictional demo clinic day, seeded once per process so the dashboard
- * opens on a living queue. All names are invented; the in-memory
- * repository resets on restart.
- */
-const seedFlag = globalThis as typeof globalThis & { sehatfhirSeeded?: boolean };
-if (!seedFlag.sehatfhirSeeded) {
-  seedFlag.sehatfhirSeeded = true;
+export async function findUser(email: string): Promise<AppUser | undefined> {
+  if (db) {
+    const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    return rows[0] as AppUser | undefined;
+  }
+  return memoryUsers.find((u) => u.email === email);
+}
+
+export async function addWaitlist(row: WaitlistRow): Promise<number> {
+  if (db) {
+    await db.insert(waitlist).values(row).onConflictDoNothing();
+    const rows = await db.select().from(waitlist).orderBy(waitlist.createdAt);
+    return rows.findIndex((r) => r.email === row.email) + 1;
+  }
+  if (!memoryWaitlist.some((e) => e.email === row.email)) memoryWaitlist.push(row);
+  return memoryWaitlist.findIndex((e) => e.email === row.email) + 1;
+}
+
+export async function listWaitlist(): Promise<WaitlistRow[]> {
+  if (db) return db.select({ name: waitlist.name, clinic: waitlist.clinic, email: waitlist.email }).from(waitlist).orderBy(waitlist.createdAt);
+  return memoryWaitlist;
+}
+
+const seedUsers: Array<[string, string, string, Role, string]> = [
+  ["admin", "admin@sehatfhir.id", "Admin SehatFHIR", "admin", "admin123"],
+  ["dr-ayu", "ayu@sehatfhir.id", "dr. Ayu Lestari", "doctor", "dokter123"],
+  ["sari", "sari@sehatfhir.id", "Sari Perawat", "nurse", "perawat123"],
+  ["bimo", "bimo@sehatfhir.id", "Bimo Apoteker", "pharmacist", "apotek123"],
+];
+
+export async function initStore(): Promise<void> {
+  if (db) await ensureSchema(db);
+  for (const [id, email, name, role, password] of seedUsers) {
+    if (await findUser(email)) continue;
+    const user = { id, email, name, role, passwordHash: hashPassword(password) };
+    if (db) await db.insert(users).values(user).onConflictDoNothing();
+    else memoryUsers.push(user);
+  }
+  const existing = await repo.search("Patient", {});
+  if (existing.length) return;
   const people: Array<[string, string, string, string, string, string]> = [
-    // id, given, family, gender, birthDate, complaint
     ["budi", "Budi", "Saputra", "male", "1990-05-17", "Demam dua hari"],
     ["ratna", "Ratna", "Wijaya", "female", "1994-09-03", "Kontrol tekanan darah"],
     ["agus", "Agus", "Pratama", "male", "1985-01-28", "Batuk dan pilek"],
@@ -31,27 +65,20 @@ if (!seedFlag.sehatfhirSeeded) {
     ["maya", "Maya", "Anggraini", "female", "1997-03-21", "Kontrol gula darah"],
   ];
   const statuses = ["in-progress", "arrived", "planned", "planned", "finished", "planned"] as const;
-  void (async () => {
-    for (const [index, [id, given, family, gender, birthDate, complaint]] of people.entries()) {
-      await repo.create({
-        resourceType: "Patient",
-        id,
-        active: true,
-        identifier: [{ system: "urn:sehatfhir:kartu-berobat", value: `KB-${1000 + index}` }],
-        name: [{ given: [given], family }],
-        gender: gender as "male" | "female",
-        birthDate,
-      });
-      await repo.create({
-        resourceType: "Encounter",
-        id: `kunjungan-${id}`,
-        status: statuses[index],
-        class: { system: "http://terminology.hl7.org/CodeSystem/v3-ActCode", code: "AMB", display: "ambulatory" },
-        subject: { reference: `Patient/${id}`, display: `${given} ${family}` },
-        period: { start: new Date().toISOString() },
-        reasonCode: [{ text: complaint }],
-        queueNumber: `A-${String(11 + index).padStart(3, "0")}`,
-      });
-    }
-  })();
+  for (const [index, [id, given, family, gender, birthDate, complaint]] of people.entries()) {
+    await repo.create({
+      resourceType: "Patient", id, active: true,
+      identifier: [{ system: "urn:sehatfhir:kartu-berobat", value: `KB-${1000 + index}` }],
+      name: [{ given: [given], family }], gender: gender as "male" | "female", birthDate,
+    });
+    await repo.create({
+      resourceType: "Encounter", id: `kunjungan-${id}`, status: statuses[index],
+      class: { system: "http://terminology.hl7.org/CodeSystem/v3-ActCode", code: "AMB", display: "ambulatory" },
+      subject: { reference: `Patient/${id}`, display: `${given} ${family}` },
+      period: { start: new Date().toISOString() }, reasonCode: [{ text: complaint }],
+      queueNumber: `A-${String(11 + index).padStart(3, "0")}`,
+    });
+  }
 }
+
+void initStore().catch((e) => console.error("initStore failed", e));

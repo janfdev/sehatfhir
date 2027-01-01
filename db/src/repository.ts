@@ -22,6 +22,7 @@ export interface FhirRepository {
     resourceType: FhirResource["resourceType"],
     filters: { name?: string; identifier?: string; patient?: string },
   ): Promise<FhirResource[]>;
+  update(resource: FhirResource): Promise<FhirResource>;
   appendAudit(entry: Omit<AuditEntry, "at">): Promise<void>;
   listAudit(): Promise<AuditEntry[]>;
 }
@@ -91,6 +92,15 @@ export class InMemoryFhirRepository implements FhirRepository {
       results.push(clone(resource));
     }
     return results;
+  }
+
+  async update(resource: FhirResource): Promise<FhirResource> {
+    assertValidResource(resource);
+    if (!resource.id) throw new Error("update needs id");
+    const key = `${resource.resourceType}/${resource.id}`;
+    if (!this.store.has(key)) throw new Error(`${key} not found`);
+    this.store.set(key, clone(resource));
+    return clone(resource);
   }
 
   async appendAudit(entry: Omit<AuditEntry, "at">): Promise<void> {
