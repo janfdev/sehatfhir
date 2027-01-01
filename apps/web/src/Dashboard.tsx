@@ -335,11 +335,11 @@ export function Dashboard() {
             [<CalendarCheck key="i" className="h-6 w-6" />, waiting, "Menunggu giliran"],
             [<BadgeCheck key="i" className="h-6 w-6" />, done, "Selesai diperiksa"],
           ].map(([icon, value, label]) => (
-            <div key={String(label)} className="flex items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
-              <span className="text-teal-700">{icon}</span>
-              <p>
-                <span className="font-display text-3xl font-bold sm:text-4xl"><CountUp value={Number(value)} /></span>
-                <span className="block text-sm font-medium text-neutral-500">{label}</span>
+            <div key={String(label)} className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-sm sm:flex sm:items-center sm:gap-4 sm:p-5">
+              <span className="block shrink-0 text-teal-700">{icon}</span>
+              <p className="mt-2 min-w-0 sm:mt-0">
+                <span className="font-display text-2xl font-bold sm:text-4xl"><CountUp value={Number(value)} /></span>
+                <span className="block break-words text-xs font-medium leading-snug text-neutral-500 sm:text-sm">{label}</span>
               </p>
             </div>
           ))}
@@ -410,7 +410,7 @@ export function Dashboard() {
             <div className="mt-5 border-b border-dotted border-neutral-200/30 pb-4">
               <p className="font-display text-3xl font-bold">{patientName(selected)}</p>
               <p className="mt-1 text-sm text-neutral-500">
-                {selected?.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(selected?.birthDate)} · Kartu {selected?.identifier?.[0]?.value} · Antrean {selectedEncounter?.queueNumber}
+                <span className="whitespace-nowrap">{selected?.gender === "female" ? "Perempuan" : "Laki-laki"}</span> · <span className="whitespace-nowrap">{age(selected?.birthDate)}</span> · <span className="whitespace-nowrap">Kartu {selected?.identifier?.[0]?.value}</span> · <span className="whitespace-nowrap">Antrean {selectedEncounter?.queueNumber}</span>
               </p>
               <p className="mt-2 font-medium">{selectedEncounter?.reasonCode?.[0]?.text}</p>
             </div>
