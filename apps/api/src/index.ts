@@ -18,6 +18,14 @@ export const app = new Hono();
 app.use("*", cors());
 
 app.get("/health", (c) => c.json({ status: "ok", service: "sehatfhir-api", storage: storageMode }));
+app.get("/health/db", async (c) => {
+  try {
+    const patients = await repo.search("Patient", {});
+    return c.json({ storage: storageMode, patients: patients.length });
+  } catch (e) {
+    return c.json({ storage: storageMode, error: e instanceof Error ? e.message : String(e) }, 500);
+  }
+});
 
 app.get("/", (c) =>
   c.json({
