@@ -103,11 +103,11 @@ function VisitChart() {
       </div>
       <div className="mt-6 flex h-40 items-end gap-2 sm:gap-3">
         {HOURS.map(([hour, value], i) => (
-          <div key={hour} className="flex flex-1 flex-col items-center gap-2">
+          <div key={hour} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
             <span className="text-xs font-bold tabular-nums">{value}</span>
             <motion.div
               initial={{ height: 0 }}
-              whileInView={{ height: `${(value / max) * 100}%` }}
+              whileInView={{ height: `${(value / max) * 72}%` }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
               className={`w-full ${value === max ? "bg-coral-500" : "bg-teal-deep"}`}
@@ -259,7 +259,7 @@ export function Dashboard() {
       </header>
 
       <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[220px_1fr]">
-        <aside className="hidden border-r border-ink-900/10 px-4 py-8 lg:block">
+        <aside className="sticky top-0 hidden h-screen overflow-y-auto border-r border-ink-900/10 px-4 py-8 lg:block">
           <p className="px-3 text-xs font-bold uppercase tracking-widest text-ink-500">Klinik dr. Ayu</p>
           <nav className="mt-4 grid gap-1" aria-label="Menu dashboard">
             {NAV.map(([label, active]) => (
