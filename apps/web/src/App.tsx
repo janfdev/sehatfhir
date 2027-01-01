@@ -153,7 +153,7 @@ export function App() {
         </header>
 
         <main>
-          <section className="mx-auto grid w-full max-w-6xl gap-14 px-6 pb-20 pt-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-16">
+          <section className="mx-auto grid w-full max-w-6xl gap-14 px-6 pb-16 pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-12">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: "easeOut" }}>
               <h1 className="font-display text-[46px] font-bold leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl">
                 Pasien tidak seharusnya
@@ -162,10 +162,10 @@ export function App() {
                 <br />
                 <span className="text-coral-500">yang sama dua kali.</span>
               </h1>
-              <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-500">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-500">
                 SehatFHIR adalah dashboard klinik tempat pendaftaran, kunjungan, hasil pemeriksaan, resep, dan catatan pasien tinggal dalam satu riwayat. AI membantu menyusun draf catatan — dokter yang menyetujuinya.
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-6">
+              <div className="mt-7 flex flex-wrap items-center gap-6">
                 <a href="#hari-ini" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
                   Lihat satu hari di klinik
                   <ArrowRight aria-hidden className="h-4 w-4" />
