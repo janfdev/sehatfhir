@@ -186,7 +186,7 @@ function LiveDashboard() {
       onMouseLeave={() => setPaused(false)}
     >
       <figcaption className="flex items-center justify-between border-b-2 border-ink-900 bg-cream-100 px-5 py-3">
-        <span className="font-display font-bold">Dashboard klinik dr. Ayu</span>
+        <span className="font-display font-bold">Dashboard operasional — Poli Umum</span>
         <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-teal-deep">
           <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-coral-500" />
           {stage === "antrean" ? "Antrean" : stage === "konsultasi" ? "Konsultasi" : stage === "catatan" ? "Draf AI" : "Disetujui"}
@@ -260,7 +260,7 @@ function LiveDashboard() {
               initial={{ scale: 1.7, rotate: -16, opacity: 0 }}
               animate={{ scale: 1, rotate: -6, opacity: 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 18 }}
-              className="absolute bottom-5 right-5 border-[3px] border-teal-deep bg-white/80 px-3 py-1 font-display text-base font-bold uppercase tracking-widest text-teal-deep"
+              className="absolute bottom-5 right-5 rounded-lg border-[3px] border-teal-deep bg-white/80 px-3 py-1 font-display text-base font-bold uppercase tracking-widest text-teal-deep"
             >
               Disetujui dokter
             </motion.p>
@@ -315,7 +315,7 @@ function WaitlistForm({ dark = false }: { dark?: boolean }) {
       </p>
     );
   }
-  const input = `w-full border-2 px-4 py-3 font-medium outline-none focus:border-coral-500 ${dark ? "border-white/30 bg-white text-ink-900 placeholder:text-ink-500" : "border-ink-900/25 bg-white placeholder:text-ink-500"}`;
+  const input = `w-full rounded-xl border-2 px-4 py-3 font-medium outline-none focus:border-coral-500 ${dark ? "border-white/30 bg-white text-ink-900 placeholder:text-ink-500" : "border-ink-900/25 bg-white placeholder:text-ink-500"}`;
   return (
     <form onSubmit={submit} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -327,7 +327,7 @@ function WaitlistForm({ dark = false }: { dark?: boolean }) {
         <button
           type="submit"
           disabled={state === "sending"}
-          className="shrink-0 bg-coral-500 px-6 py-3 font-bold text-white hover:bg-coral-600 disabled:opacity-60"
+          className="shrink-0 rounded-full bg-coral-500 px-6 py-3 font-bold text-white hover:bg-coral-600 disabled:opacity-60"
         >
           {state === "sending" ? "Mendaftarkan…" : "Minta demo gratis"}
         </button>
@@ -361,7 +361,7 @@ export function App() {
                 <span aria-hidden className={`h-2 w-2 rounded-full ${apiStatus === "online" ? "bg-emerald-600" : apiStatus === "offline" ? "bg-red-500" : "bg-amber-400"}`} />
                 {apiStatus === "online" ? "Sistem aktif" : apiStatus === "offline" ? "Sistem sedang istirahat" : "Memeriksa sistem…"}
               </p>
-              <a href="#demo" className="bg-ink-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-coral-600">
+              <a href="#demo" className="rounded-full bg-ink-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-coral-600">
                 Minta demo gratis
               </a>
             </div>
@@ -373,7 +373,7 @@ export function App() {
             <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: "easeOut" }}>
                 <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-teal-deep">
-                  Sistem catatan untuk klinik kecil
+                  Sistem penunjang untuk rumah sakit & klinik
                 </p>
                 <h1 className="mt-3 font-display text-[44px] font-bold leading-[1.0] tracking-tight sm:text-6xl">
                   Catatan klinik yang
@@ -385,10 +385,10 @@ export function App() {
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.1, ease: "easeOut" }}>
                 <p className="text-lg leading-relaxed text-ink-500">
-                  SehatFHIR adalah dashboard klinik: antrean, pendaftaran, kunjungan, hasil, dan resep dalam satu riwayat. Saat dokter memeriksa pasien, AI mendengar konsultasinya dan menyusun draf catatan — dokter memeriksa, lalu menyetujui. Semua tersimpan sebagai rekam medis standar FHIR.
+                  SehatFHIR membantu rumah sakit dan klinik mengurangi antrean dan pekerjaan manual: antrean poli dan pengambilan obat yang terlihat jelas, catatan konsultasi yang disusun AI lalu disetujui dokter, dan rekam medis standar FHIR yang siap terhubung ke sistem lain.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-6">
-                  <a href="#demo" className="inline-flex items-center gap-2 bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
+                  <a href="#demo" className="inline-flex items-center gap-2 rounded-full bg-coral-500 px-7 py-3.5 font-bold text-white hover:bg-coral-600">
                     Minta demo gratis
                     <ArrowRight aria-hidden className="h-4 w-4" />
                   </a>
@@ -446,6 +446,86 @@ export function App() {
                   </motion.li>
                 ))}
               </ol>
+            </div>
+          </section>
+
+
+          <section className="mx-auto w-full max-w-6xl px-6 pb-20">
+            <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-teal-deep">Masalah yang diselesaikan</p>
+            <h2 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight lg:text-5xl">
+              Rumah sakit tidak kekurangan tenaga. Rumah sakit kekurangan alur yang terlihat.
+            </h2>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {[
+                ["Antrean tidak terlihat", "Pasien menunggu tanpa tahu gilirannya, loket menjawab pertanyaan yang sama berulang kali.", "A-014 · estimasi 12 menit"],
+                ["Dokter mengetik, bukan memeriksa", "Sebagian waktu konsultasi habis untuk formulir dan catatan yang diketik ulang.", "Draf catatan tersusun otomatis"],
+                ["Data tercecer antar unit", "Poli, farmasi, dan rekam medis memegang catatan sendiri-sendiri yang tidak saling bicara.", "Satu riwayat standar FHIR"],
+              ].map(([title, body, chip]) => (
+                <article key={title} className="rounded-3xl border border-ink-900/10 bg-white p-6 shadow-sm">
+                  <h3 className="font-display text-2xl font-bold leading-tight">{title}</h3>
+                  <p className="mt-3 leading-relaxed text-ink-500">{body}</p>
+                  <p className="mt-5 inline-block rounded-full bg-teal-soft px-3.5 py-1.5 text-sm font-bold text-teal-deep">{chip}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="border-y border-ink-900/10 bg-white">
+            <div className="mx-auto w-full max-w-6xl px-6 py-20">
+              <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-teal-deep">Fitur unggulan</p>
+              <h2 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight lg:text-5xl">
+                Modul penunjang yang bisa dipasang bertahap.
+              </h2>
+              <p className="mt-4 max-w-2xl leading-relaxed text-ink-500">
+                SehatFHIR tidak mengganti sistem rumah sakit yang sudah berjalan. Ia duduk di sampingnya sebagai lapisan penunjang — mulai dari satu modul, lalu bertumbuh.
+              </p>
+              <div className="mt-12 grid gap-5 lg:grid-cols-2">
+                <article className="rounded-3xl bg-cream-100 p-7">
+                  <h3 className="font-display text-2xl font-bold">Antrean poli & pengambilan obat</h3>
+                  <p className="mt-2 leading-relaxed text-ink-500">Nomor antrean, estimasi tunggu, dan status resep terlihat pasien dan petugas secara real-time. Farmasi memanggil berdasarkan kesiapan obat, bukan urutan kertas.</p>
+                  <div className="mt-6 grid gap-2.5">
+                    {[["A-014","Budi Saputra","Obat siap diambil","bg-teal-deep text-white"],["A-015","Ratna Wijaya","Sedang disiapkan","bg-apricot-300"],["A-016","Agus Pratama","Menunggu resep","bg-white"]].map(([num,name,status,cls]) => (
+                      <div key={num} className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-sm">
+                        <span><span className="font-display font-bold">{num}</span><span className="block text-sm text-ink-500">{name}</span></span>
+                        <span className={`rounded-full px-3 py-1 text-xs font-bold ${cls}`}>{status}</span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+                <article className="rounded-3xl bg-teal-deep p-7 text-white">
+                  <h3 className="font-display text-2xl font-bold">AI Clinical Scribe</h3>
+                  <p className="mt-2 leading-relaxed text-emerald-50/85">Konsultasi ditranskrip dan disusun menjadi draf catatan terstruktur. Dokter memeriksa dan menyetujui — AI tidak pernah mengambil keputusan medis, audio tidak disimpan.</p>
+                  <div aria-hidden className="mt-6 flex h-10 items-center gap-1">
+                    {Array.from({length:32}).map((_,i)=>(
+                      <motion.span key={i} className="w-1 rounded bg-apricot-300"
+                        animate={{height:[6,10+((i*7)%26),8,14+((i*11)%22),6]}}
+                        transition={{duration:1.1,repeat:Infinity,delay:i*0.05,ease:"easeInOut"}} />
+                    ))}
+                  </div>
+                  <p className="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-[15px]">"Demam dua hari, suhu 38,4. Parasetamol tiga kali sehari sesudah makan."</p>
+                  <p className="mt-3 inline-block rotate-[-3deg] rounded-md border-2 border-apricot-300 px-3 py-1 font-display text-sm font-bold uppercase tracking-widest text-apricot-300">Disetujui dokter</p>
+                </article>
+                <article className="rounded-3xl border border-ink-900/10 bg-white p-7 shadow-sm">
+                  <h3 className="font-display text-2xl font-bold">Rekam medis standar FHIR R4</h3>
+                  <p className="mt-2 leading-relaxed text-ink-500">Pasien, kunjungan, hasil, diagnosis, resep, dan catatan tersimpan dalam format standar internasional yang sama dengan arah SATUSEHAT — siap dipertukarkan, tidak terkunci vendor.</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {["Patient","Encounter","Observation","Condition","MedicationRequest","Composition"].map((r)=>(
+                      <span key={r} className="rounded-full border border-teal-deep/30 bg-teal-soft px-3.5 py-1.5 text-sm font-bold text-teal-deep">{r}</span>
+                    ))}
+                  </div>
+                </article>
+                <article className="rounded-3xl border border-ink-900/10 bg-white p-7 shadow-sm">
+                  <h3 className="font-display text-2xl font-bold">Dashboard operasional</h3>
+                  <p className="mt-2 leading-relaxed text-ink-500">Manajemen melihat hari ini dalam satu layar: kunjungan per jam, antrean terpanjang, catatan menunggu persetujuan, dan unit yang paling terbebani.</p>
+                  <div className="mt-6 flex h-28 items-end gap-2">
+                    {[2,6,9,7,5,4,8,6,3].map((v,i)=>(
+                      <motion.div key={i} initial={{height:0}} whileInView={{height:`${v*11}%`}} viewport={{once:true}}
+                        transition={{duration:0.6,delay:i*0.06}} className={`flex-1 rounded-t-lg ${v===9?"bg-coral-500":"bg-teal-deep"}`} />
+                    ))}
+                  </div>
+                  <p className="mt-2 text-sm text-ink-500">Puncak kunjungan pukul 09.00</p>
+                </article>
+              </div>
             </div>
           </section>
 
@@ -568,7 +648,7 @@ export function App() {
                   SehatFHIR
                 </p>
                 <p className="mt-4 max-w-sm leading-relaxed text-white/70">
-                  Sistem catatan untuk klinik kecil. Dokter fokus merawat, AI menyusun drafnya, catatan tersimpan rapi dalam standar FHIR.
+                  Sistem penunjang untuk rumah sakit & klinik. Dokter fokus merawat, AI menyusun drafnya, catatan tersimpan rapi dalam standar FHIR.
                 </p>
                 <div className="mt-6 flex gap-3">
                   <a

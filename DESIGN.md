@@ -246,3 +246,12 @@ Keputusan pengguna: dashboard tidak lagi kotak neo-brutalism. Gaya
 dashboard mengikuti BagUI/shadcn modern — rounded-2xl, border neutral
 halus, shadow-sm, sidebar bersih berikon, aksen teal. Landing tetap
 bahasa kartu berobat krem/koral sebagai identitas publik.
+
+## 18. Positioning rumah sakit + landing fitur (1 Jan 2027)
+
+SehatFHIR diposisikan sebagai sistem penunjang rumah sakit/klinik
+(portofolio): antrean poli & pengambilan obat, AI Clinical Scribe,
+rekam FHIR R4, dashboard operasional — modul bertahap di samping
+sistem existing, bukan pengganti. Landing: section masalah yang
+diselesaikan + fitur unggulan bervisualisasi (antrean obat, waveform
+scribe, chip resource FHIR, grafik kunjungan), tombol rounded-full.
