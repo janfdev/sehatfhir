@@ -177,3 +177,23 @@ landing membuat halaman hanya dipahami anak IT. Revisi:
   panah hanya di CTA utama, tanpa wordmark raksasa footer, radius
   bervariasi per peran, aksen koral hanya momen kunci, status pill
   hanya untuk status demo nyata.
+
+## 12. Arah anti-slop v3: kartu berobat (kritik Rizqi, 1 Jan 2027)
+
+Landing v2 masih terbaca slop (hero tengah, tab pill, kartu fitur kembar,
+section template). Arah baru diambil dari artefak klinik Indonesia
+sendiri, bukan template SaaS:
+
+- **Tesis visual:** kartu berobat kertas yang dihidupkan — nomor antrean
+  A-014, garis titik-titik isian, lubang perforasi, stempel miring
+  "Disetujui dokter" (momen persetujuan = inti produk + logo).
+- **Struktur mengikuti cerita, bukan template:** pernyataan pembuka
+  rata kiri asimetris + kartu pasien miring; satu hari klinik sebagai
+  garis waktu jam nyata (08.12–08.36) dengan judul sticky; perubahan
+  per peran sebagai daftar editorial bergaris, bukan kartu; satu
+  pernyataan penutup; FAQ.
+- **Dibuang:** hero tengah, tab berputar, kartu fitur/audiens/janji
+  kembar, pill badge, radius membulat di mana-mana (tombol persegi),
+  ikon dekoratif (hanya panah CTA utama + centang catatan).
+- Palet/font/logo tetap: krem, koral, teal dalam, Bricolage Grotesque,
+  Plus Jakarta Sans, Iconoir seperlunya.
