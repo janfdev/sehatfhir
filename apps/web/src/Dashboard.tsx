@@ -243,7 +243,7 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900">
+    <div className="min-h-screen overflow-x-hidden bg-neutral-50 text-neutral-900">
       <Toaster position="bottom-right" />
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
@@ -282,7 +282,7 @@ export function Dashboard() {
             <p className="mt-1 text-sm leading-relaxed text-neutral-500">Klinik lain menunggu giliran mencoba SehatFHIR.</p>
           </div>
         </aside>
-      <main className="w-full px-6 py-8">
+      <main className="w-full min-w-0 px-4 py-8 sm:px-6">
         <section className="grid gap-4 sm:grid-cols-3">
           {[
             [<Community key="i" className="h-6 w-6" />, encounters.length, "Pasien hari ini"],
@@ -304,7 +304,7 @@ export function Dashboard() {
         <section aria-label="Papan antrean" className="mt-10">
           <h2 className="font-display text-2xl font-bold">Papan antrean</h2>
           <p className="mt-1 text-sm text-neutral-500">Klik kartu untuk membuka pasiennya. Tombolnya memindahkan antrean ke tahap berikutnya.</p>
-          <div className="mt-5 grid gap-4 md:grid-cols-4">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {STAGES.map((stage) => (
               <div key={stage.key} className="rounded-2xl border border-neutral-200 bg-neutral-100/60 p-3">
                 <p className="px-1 pb-3 font-display font-bold uppercase tracking-wide">{stage.label}</p>
