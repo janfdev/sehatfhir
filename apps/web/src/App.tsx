@@ -192,7 +192,7 @@ function LiveDashboard() {
           {stage === "antrean" ? "Antrean" : stage === "konsultasi" ? "Konsultasi" : stage === "catatan" ? "Draf AI" : "Disetujui"}
         </span>
       </figcaption>
-      <div className="grid min-h-[340px] gap-0 sm:grid-cols-[0.85fr_1.15fr]">
+      <div className="grid min-h-[300px] gap-0 sm:grid-cols-[0.85fr_1.15fr]">
         <div className="border-b border-ink-900/10 p-5 sm:border-b-0 sm:border-r">
           <p className="text-xs font-bold uppercase tracking-widest text-ink-500">Antrean pagi ini</p>
           <div className="mt-3 grid gap-2.5">
@@ -339,7 +339,7 @@ export function App() {
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.2, ease: "easeOut" }}
-              className="mt-12"
+              className="mt-8"
             >
               <LiveDashboard />
               <p className="mt-4 text-sm text-ink-500">
