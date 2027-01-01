@@ -133,11 +133,12 @@ const NAV = [
   { view: "stok", label: "Stok obat", roles: ["admin", "pharmacist"] },
   { view: "layar", label: "Layar panggilan", roles: ["admin", "doctor", "nurse", "pharmacist"] },
   { view: "laporan", label: "Laporan", roles: ["admin", "doctor"] },
+  { view: "dokter", label: "Dokter & pengguna", roles: ["admin"] },
   { view: "waiting-list", label: "Daftar tunggu demo", roles: ["admin"] },
   { view: "pengaturan", label: "Pengaturan", roles: ["admin", "doctor", "nurse", "pharmacist"] },
 ] as const;
 type View = (typeof NAV)[number]["view"];
-const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, Community, Pause];
+const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, Healthcare, Community, Pause];
 
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -158,6 +159,9 @@ export function Dashboard() {
   const [activity, setActivity] = useState<Array<{date:string;visits:number}>>([]);
   const [reportFrom, setReportFrom] = useState("");
   const [reportTo, setReportTo] = useState("");
+  const [staff, setStaff] = useState<Array<{id:string;name:string;email:string;role:string}>>([]);
+  const [staffForm, setStaffForm] = useState({ name: "", email: "", role: "doctor", password: "" });
+  const loadStaff = () => fetch(`${API}/api/users`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStaff(d.users ?? [])).catch(() => {});
   const [waitlistRows, setWaitlistRows] = useState<Array<{name:string;clinic:string;email:string}>>([]);
   const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
     try { return JSON.parse(localStorage.getItem("sehatfhir-user") ?? "null"); } catch { return null; }
@@ -695,6 +699,35 @@ export function Dashboard() {
               </div>
             ))}
             {encounters.every((e) => e.status !== "arrived" && e.status !== "in-progress") ? <p className="mt-6 text-lg">Belum ada panggilan.</p> : null}
+          </section>
+        ) : null}
+        
+        {view === "dokter" ? (
+          <section className="mt-8">
+            <button type="button" onClick={loadStaff} className="rounded-lg bg-neutral-100 px-4 py-2 font-bold">Muat daftar</button>
+            <div className="mt-4 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
+              <table className="w-full text-left text-sm">
+                <thead><tr className="border-b border-neutral-200 text-neutral-500"><th className="px-5 py-3">Nama</th><th className="px-5 py-3">Email</th><th className="px-5 py-3">Peran</th><th className="px-5 py-3">Aksi</th></tr></thead>
+                <tbody>{staff.map((u) => (
+                  <tr key={u.id} className="border-b border-neutral-100">
+                    <td className="px-5 py-3 font-semibold">{u.name}</td><td className="px-5 py-3">{u.email}</td><td className="px-5 py-3">{u.role}</td>
+                    <td className="flex gap-2 px-5 py-3">
+                      <button type="button" className="font-bold text-teal-700" onClick={async () => { const name = prompt("Nama baru", u.name); if (!name) return; await fetch(`${API}/api/users/${u.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ name }) }); loadStaff(); }}>Ubah</button>
+                      <button type="button" className="font-bold text-red-600" onClick={async () => { if (!confirm(`Hapus ${u.name}?`)) return; await fetch(`${API}/api/users/${u.id}`, { method: "DELETE", headers: authHeaders() }); loadStaff(); }}>Hapus</button>
+                    </td>
+                  </tr>))}</tbody>
+              </table>
+            </div>
+            <form className="mt-6 grid gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const r = await fetch(`${API}/api/users`, { method: "POST", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify(staffForm) }); if (r.ok) { setStaffForm({ name: "", email: "", role: "doctor", password: "" }); loadStaff(); toast("Pengguna ditambahkan", { type: "success" }); } else toast("Gagal menambahkan pengguna", { type: "error" }); }}>
+              <h3 className="font-display text-lg font-bold sm:col-span-2">Tambah dokter / pengguna</h3>
+              <input required placeholder="Nama, mis. dr. Fauzan" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
+              <input required type="email" placeholder="Email" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
+              <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2">
+                <option value="doctor">Dokter</option><option value="nurse">Perawat</option><option value="pharmacist">Apoteker</option><option value="admin">Admin</option>
+              </select>
+              <input required type="password" placeholder="Kata sandi" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
+              <button type="submit" className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800 sm:col-span-2">Tambah</button>
+            </form>
           </section>
         ) : null}
         {view === "waiting-list" ? (

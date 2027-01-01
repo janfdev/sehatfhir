@@ -600,3 +600,8 @@ ael.Requirement("report_export_activity") {
     title = "Report export and activity chart"
     statement = "Reports filter by date range and export to CSV per month; the activity chart switches between 7 and 30 days."
 }
+
+ael.Requirement("staff_crud") {
+    title = "Doctor and user CRUD"
+    statement = "Admins create, rename, re-role, reset passwords, and delete doctor and staff accounts; other roles cannot reach the users API."
+}

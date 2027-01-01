@@ -82,3 +82,20 @@ export async function initStore(): Promise<void> {
 }
 
 void initStore().catch((e) => console.error("initStore failed", e));
+
+export async function listUsers(): Promise<Array<Omit<AppUser, "passwordHash">>> {
+  if (db) return db.select({ id: users.id, email: users.email, name: users.name, role: users.role }).from(users) as never;
+  return memoryUsers.map(({ passwordHash: _p, ...u }) => u);
+}
+export async function createUser(user: AppUser): Promise<void> {
+  if (db) await db.insert(users).values(user);
+  else memoryUsers.push(user);
+}
+export async function updateUser(id: string, patch: Partial<Pick<AppUser, "name" | "email" | "role" | "passwordHash">>): Promise<void> {
+  if (db) await db.update(users).set(patch).where(eq(users.id, id));
+  else { const u = memoryUsers.find((x) => x.id === id); if (u) Object.assign(u, patch); }
+}
+export async function deleteUser(id: string): Promise<void> {
+  if (db) await db.delete(users).where(eq(users.id, id));
+  else { const i = memoryUsers.findIndex((x) => x.id === id); if (i >= 0) memoryUsers.splice(i, 1); }
+}

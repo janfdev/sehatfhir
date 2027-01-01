@@ -9,8 +9,8 @@ import {
   searchPatients,
 } from "./fhir-service";
 import { fhirJson } from "./respond";
-import { addWaitlist, findUser, listWaitlist, repo, storageMode } from "./store";
-import { loginSchema, pharmacyPatchSchema, queuePatchSchema, registerSchema, signToken, verifyPassword, verifyToken, waitlistSchema, type SessionUser } from "./auth";
+import { addWaitlist, createUser, deleteUser, findUser, listUsers, listWaitlist, repo, storageMode, updateUser } from "./store";
+import { loginSchema, pharmacyPatchSchema, queuePatchSchema, registerSchema, hashPassword, signToken, verifyPassword, verifyToken, waitlistSchema, type SessionUser } from "./auth";
 
 export const app = new Hono();
 
@@ -26,6 +26,7 @@ app.use("/api/*", async (c, next) => {
   if (!user) return c.json({ error: "Belum masuk." }, 401);
   const roleRules: Array<[RegExp, string[]]> = [
     [/^\/api\/waitlist$/, ["admin"]],
+    [/^\/api\/users/, ["admin"]],
     [/^\/api\/stock$/, ["admin", "pharmacist"]],
     [/^\/api\/pharmacy/, ["admin", "doctor", "pharmacist"]],
     [/^\/api\/reports/, ["admin", "doctor"]],
@@ -289,4 +290,32 @@ app.get("/api/reports/export", async (c) => {
   const rows = (encounters.entry ?? []).map((e) => e.resource).filter((e) => encounterDate(e) >= from && encounterDate(e) <= to);
   const csv = ["tanggal,antrean,pasien,keluhan,status", ...rows.map((e) => [encounterDate(e), e.queueNumber ?? "", `"${(e.subject?.display ?? "").replaceAll('"', '""')}"`, `"${(e.reasonCode?.[0]?.text ?? "").replaceAll('"', '""')}"`, e.status ?? ""].join(","))].join("\n");
   return new Response(csv, { headers: { "content-type": "text/csv", "content-disposition": `attachment; filename="laporan-sehatfhir-${from || "semua"}-${to}.csv"` } });
+});
+
+// Doctor/user CRUD (admin only via role rule below).
+app.get("/api/users", async (c) => c.json({ users: await listUsers() }));
+app.post("/api/users", async (c) => {
+  const body = await c.req.json().catch(() => null) as { name?: string; email?: string; role?: string; password?: string } | null;
+  if (!body?.name || !body.email || !body.password || !["admin", "doctor", "nurse", "pharmacist"].includes(body.role ?? "")) {
+    return c.json({ error: "Nama, email, peran, dan kata sandi wajib diisi." }, 422);
+  }
+  if (await findUser(body.email.toLowerCase())) return c.json({ error: "Email sudah terdaftar." }, 409);
+  const user = { id: `user-${Date.now().toString(36)}`, email: body.email.toLowerCase(), name: body.name, role: body.role as never, passwordHash: hashPassword(body.password) };
+  await createUser(user);
+  const { passwordHash: _p, ...safe } = user;
+  return c.json({ user: safe }, 201);
+});
+app.patch("/api/users/:id", async (c) => {
+  const body = await c.req.json().catch(() => ({})) as { name?: string; email?: string; role?: string; password?: string };
+  const patch: Record<string, string> = {};
+  if (body.name) patch.name = body.name;
+  if (body.email) patch.email = body.email.toLowerCase();
+  if (body.role && ["admin", "doctor", "nurse", "pharmacist"].includes(body.role)) patch.role = body.role;
+  if (body.password) patch.passwordHash = hashPassword(body.password);
+  await updateUser(c.req.param("id"), patch as never);
+  return c.json({ status: "diperbarui" });
+});
+app.delete("/api/users/:id", async (c) => {
+  await deleteUser(c.req.param("id"));
+  return c.json({ status: "dihapus" });
 });
