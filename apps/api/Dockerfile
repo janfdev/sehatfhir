@@ -11,6 +11,8 @@ COPY db/package.json db/package.json
 RUN bun install --frozen-lockfile --production
 
 FROM oven/bun:1.4-alpine AS runtime
+# curl is required by Coolify's healthcheck (it does not fall back to wget)
+RUN apk add --no-cache curl
 ENV NODE_ENV=production
 ENV PORT=3001
 WORKDIR /app
