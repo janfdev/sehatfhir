@@ -395,6 +395,11 @@ export function Dashboard() {
                     </p>
                     <p className="mt-1 font-semibold">{patientName(patient)}</p>
                     <p className="text-sm text-neutral-500">{enc.reasonCode?.[0]?.text}</p>
+                    {enc.status !== "finished" ? (
+                      <button type="button" onClick={async (ev) => { ev.stopPropagation(); const next = NEXT[enc.status as Stage]; if (!next) return; const r = await fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) }); if (r.ok) { setEncounters((prev) => prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e))); toast(`${enc.queueNumber} → ${STAGES.find((st) => st.key === next)?.label}`, { type: "success" }); } }} className="mt-3 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800">
+                        {STAGES.find((st) => st.key === enc.status)?.action}
+                      </button>
+                    ) : null}
                   </div>
                 );
               }}
