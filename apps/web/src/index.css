@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-background: var(--background);
@@ -84,3 +84,19 @@
     @apply bg-background font-sans text-foreground;
   }
 }
+
+/* SehatFHIR design system "Klinis Tenang" */
+@theme {
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --color-mint-50: #eef6f2;
+  --color-mint-100: #dceee4;
+  --color-forest-900: #0a2e25;
+  --color-forest-800: #0e3a2f;
+  --color-teal-brand: #0f766e;
+  --color-gold-500: #d9a441;
+  --color-gold-400: #e9b44c;
+  --color-sage-300: #b9d2c4;
+  --color-sage-500: #5c7263;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

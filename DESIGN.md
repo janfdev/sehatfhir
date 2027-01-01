@@ -112,3 +112,28 @@ Landing page dibangun dari kombinasi rujukan tepercaya, bukan meniru merek:
 
 Aturan tetap: ilustrasi diberi label ilustrasi/data contoh, tidak pernah
 menyamar sebagai tangkapan layar produk atau data pasien asli.
+
+## 9. Design system "Klinis Tenang" (disetujui Rizqi, 1 Jan 2027)
+
+Sintesis dari bedah visual iPMM360 (pmm.landing.demo-apps.web.id) dan
+HUMANQU-X (humanqux.com) plus NHS/Carbon/Atlassian/shadcn — pola diambil,
+merek tidak ditiru.
+
+- **Token warna:** mint-50 `#EEF6F2` latar, mint-100 `#DCEEE4`,
+  forest-900 `#0A2E25` tinta/section gelap, teal-brand `#0F766E` aksi,
+  gold-400 `#E9B44C` CTA utama + momen persetujuan, sage untuk teks
+  sekunder/border. Status emerald/amber/red di atas tint pucat.
+- **Tipografi:** Fraunces Variable (serif editorial) untuk display,
+  Inter Variable untuk UI/body, mono untuk data FHIR. Self-hosted via
+  Fontsource, tanpa Google Fonts runtime.
+- **Bentuk:** radius 16–28px, pill untuk chip/badge/CTA, border 1px sage,
+  shadow lembut menyebar, section putih → mint → forest gelap.
+- **Visual:** miniatur UI produk hidup sebagai visual utama; satu persona
+  (Budi + dr. Ayu + perawat Sari) dirangkai lintas section; avatar
+  DiceBear lorelei lokal; label jujur "data contoh fiktif".
+- **Motion:** tab tahap alur berputar otomatis dengan progress + tombol
+  jeda, gerbang validasi FHIR (dashed → tervalidasi), ECG berdenyut,
+  reveal sekali saat scroll, `prefers-reduced-motion` dihormati.
+- **Pola khas:** FAQ dengan jawaban singkat yang bisa dipindai
+  ("Bukan", "Tidak pernah", "Belum"), roadmap jujur sudah-jalan vs
+  berikutnya, wordmark raksasa terpotong di footer.
