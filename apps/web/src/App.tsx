@@ -1,23 +1,22 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { FaqAccordion } from "./components/faq-accordion";
 import {
+  Activity,
   ArrowRight,
   BadgeCheck,
   CalendarCheck,
   Check,
-  ClipboardList,
-  FileCheck2,
-  HeartPulse,
-  Mic,
+  Community,
+  Group,
+  HealthShield,
+  Healthcare,
+  Microphone,
+  Notes,
   Pause,
-  Pill,
   Play,
-  ShieldCheck,
-  Sparkles,
-  Stethoscope,
   UserPlus,
-  Users,
-} from "lucide-react";
+} from "iconoir-react";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
 const REPO_URL = "https://github.com/janfdev/sehatfhir";
@@ -102,7 +101,7 @@ const JOURNEY = [
   {
     id: "periksa",
     label: "2 · Diperiksa",
-    icon: Stethoscope,
+    icon: Healthcare,
     ready: true,
     title: "dr. Ayu memeriksa, kunjungannya tercatat rapi",
     body: "Setiap kunjungan tersimpan sebagai satu catatan yang terhubung ke Budi. Riwayatnya tidak tercecer di kertas atau chat.",
@@ -118,7 +117,7 @@ const JOURNEY = [
   {
     id: "hasil",
     label: "3 · Hasil & resep",
-    icon: Pill,
+    icon: Notes,
     ready: false,
     title: "Tanda vital, diagnosis, dan resep dalam satu tempat",
     body: "Tekanan darah, diagnosis, dan obat yang diresepkan tercatat bersama kunjungannya. Bagian ini sedang kami bangun berikutnya.",
@@ -134,7 +133,7 @@ const JOURNEY = [
   {
     id: "catatan",
     label: "4 · Catatan dibantu AI",
-    icon: Mic,
+    icon: Microphone,
     ready: false,
     title: "AI membantu menulis draf, dokter yang memutuskan",
     body: "Dari percakapan konsultasi, AI menyusun draf catatan. dr. Ayu membaca, memperbaiki bila perlu, lalu menyetujui. Tanpa persetujuan dokter, catatan tidak pernah tersimpan.",
@@ -225,7 +224,7 @@ function JourneyMockup() {
                 {step.ready ? (
                   <Check aria-hidden className="h-3.5 w-3.5" />
                 ) : (
-                  <Sparkles aria-hidden className="h-3.5 w-3.5" />
+                  <Group aria-hidden className="h-3.5 w-3.5" />
                 )}
                 {step.ready ? "Sudah bisa dicoba" : "Sedang dibangun"}
               </span>
@@ -305,19 +304,19 @@ function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 
 const AUDIENCES = [
   {
-    icon: Stethoscope,
+    icon: Healthcare,
     color: "bg-sky-soft",
     title: "Untuk dokter",
     body: "Fokus memeriksa pasien. Catatan dibantu draf AI, tapi keputusan dan persetujuan tetap sepenuhnya di tangan Anda.",
   },
   {
-    icon: ClipboardList,
+    icon: Notes,
     color: "bg-cream-100",
     title: "Untuk perawat & loket",
     body: "Daftarkan pasien sekali, cari lagi dalam hitungan detik. Tidak ada lagi formulir yang sama diisi berulang-ulang.",
   },
   {
-    icon: Users,
+    icon: Community,
     color: "bg-teal-soft",
     title: "Untuk pemilik klinik",
     body: "Setiap kunjungan tercatat rapi dan bisa ditelusuri siapa mengakses apa. Klinik kecil pun punya catatan sekelas standar dunia.",
@@ -326,7 +325,7 @@ const AUDIENCES = [
 
 const PROMISES = [
   {
-    icon: ShieldCheck,
+    icon: HealthShield,
     title: "AI tidak pernah memutuskan sendiri",
     body: "AI hanya menyusun draf. Catatan resmi hanya lahir setelah dokter membaca dan menyetujuinya.",
   },
@@ -336,7 +335,7 @@ const PROMISES = [
     body: "Pendaftaran, kunjungan, hasil, dan resep terhubung dalam satu riwayat yang mudah dicari kembali.",
   },
   {
-    icon: HeartPulse,
+    icon: Activity,
     title: "Bahasa manusia, bukan bahasa mesin",
     body: "Tampilan dibuat untuk tenaga kesehatan dan pasien — istilah teknis disembunyikan di balik layar.",
   },
@@ -379,9 +378,7 @@ export function App() {
         <header className="sticky top-0 z-10 bg-cream-50/90 backdrop-blur">
           <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
             <a href="#" className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-coral-500 text-white">
-                <HeartPulse aria-hidden className="h-6 w-6" />
-              </span>
+              <img src="/logo-mark.svg" alt="" aria-hidden className="h-10 w-10" />
               SehatFHIR
             </a>
             <nav className="hidden items-center gap-7 text-sm font-semibold text-ink-500 md:flex">
@@ -401,11 +398,7 @@ export function App() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
-              <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-teal-deep shadow-sm">
-                <Sparkles aria-hidden className="h-4 w-4 text-coral-500" />
-                Catatan klinik yang ramah untuk semua orang
-              </p>
-              <h1 className="mx-auto mt-6 max-w-4xl font-display text-5xl font-bold leading-[1.02] tracking-tight lg:text-7xl">
+              <h1 className="mx-auto max-w-4xl font-display text-5xl font-bold leading-[1.02] tracking-tight lg:text-7xl">
                 Catatan pasien rapi,{" "}
                 <span className="text-coral-500">dokter fokus merawat.</span>
               </h1>
@@ -446,7 +439,7 @@ export function App() {
               <div className="mt-12 grid gap-6 md:grid-cols-3">
                 {AUDIENCES.map((item, i) => (
                   <Reveal key={item.title} delay={i * 0.12}>
-                    <article className={`h-full rounded-[28px] ${item.color} p-8`}>
+                    <article className={`h-full rounded-[20px] ${item.color} p-8`}>
                       <item.icon aria-hidden className="h-9 w-9 text-ink-900" />
                       <h3 className="mt-5 font-display text-2xl font-bold">{item.title}</h3>
                       <p className="mt-3 leading-relaxed text-ink-500">{item.body}</p>
@@ -508,7 +501,7 @@ export function App() {
                     <ul className="mt-4 space-y-3 text-emerald-50/90">
                       {["Layar dashboard klinik", "Hasil, diagnosis & resep", "Draf catatan dibantu AI", "Akun dokter/perawat/admin"].map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
-                          <ArrowRight aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-apricot-300" />
+                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-apricot-300" />
                           {item}
                         </li>
                       ))}
@@ -526,19 +519,20 @@ export function App() {
                   Yang sering ditanyakan.
                 </h2>
               </Reveal>
-              <div className="mt-10 divide-y divide-orange-900/10">
-                {FAQ.map((item) => (
-                  <details key={item.q} className="group py-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 marker:hidden">
-                      <span className="font-bold text-ink-900">{item.q}</span>
-                      <span className="shrink-0 rounded-full bg-cream-100 px-3 py-1 text-sm font-bold text-coral-600">
+              <FaqAccordion
+                className="mt-10"
+                items={FAQ.map((item) => ({
+                  question: item.q,
+                  answer: (
+                    <>
+                      <span className="mb-2 inline-block rounded-md bg-cream-100 px-2.5 py-0.5 text-sm font-bold text-coral-600">
                         {item.short}
                       </span>
-                    </summary>
-                    <p className="mt-3 max-w-3xl leading-relaxed text-ink-500">{item.a}</p>
-                  </details>
-                ))}
-              </div>
+                      <span className="block">{item.a}</span>
+                    </>
+                  ),
+                }))}
+              />
             </div>
           </section>
 
@@ -580,14 +574,11 @@ export function App() {
         <footer className="border-t border-orange-900/10">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-9 text-sm text-ink-500">
             <p className="flex items-center gap-2 font-semibold text-ink-900">
-              <HeartPulse aria-hidden className="h-4 w-4 text-coral-500" />
+              <img src="/logo-mark.svg" alt="" aria-hidden className="h-5 w-5" />
               SehatFHIR — dibuat oleh Rizqi Noor Fauzan
             </p>
             <p>Demo dengan data fiktif. Belum untuk layanan klinik sungguhan.</p>
           </div>
-          <p aria-hidden className="select-none overflow-hidden text-center font-display text-[18vw] font-bold leading-[0.75] text-ink-900/5">
-            SehatFHIR
-          </p>
         </footer>
       </div>
     </MotionConfig>

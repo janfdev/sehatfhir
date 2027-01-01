@@ -156,3 +156,24 @@ landing membuat halaman hanya dipahami anak IT. Revisi:
   hasil & resep → catatan dibantu AI) dengan kartu bahasa sehari-hari,
   badge "Sudah bisa dicoba"/"Sedang dibangun", section untuk-siapa,
   tiga janji, FAQ bahasa polos.
+
+## 11. Ikon, komponen, logo, anti-slop (1 Jan 2027)
+
+- **Ikon: Iconoir** (`iconoir-react`), menggantikan Lucide yang terbaca
+  sebagai default AI. Ikon dipilih per makna (Healthcare, Notes,
+  Microphone, Community, HealthShield), bukan sparkle generik.
+- **Komponen:** FAQ memakai Hairline `faq-accordion` (MIT, via shadcn
+  CLI ke `src/components/`). EasyUI (easyui.site, registry shadcn)
+  dicek: animated-tabs/faq tersedia, tapi tab perjalanan + FAQ Hairline
+  sudah menutup kebutuhan tanpa menambah dependensi gerak kedua.
+  shadcn tetap fondasi (components.json, cn, token).
+- **Logo "S titik persetujuan":** dua lengkung S (teal klinik, koral
+  pasien) bertemu di titik tinta = persetujuan dokter. Flat, tanpa
+  gradient/hati-EKG/palang medis, terbaca 16px. File di
+  `apps/web/public/`: logo.svg, logo-mark.svg, favicon.svg,
+  favicon-32.png, apple-touch-icon.png.
+- **Anti-slop selalu diterapkan** (antislop-ui + no-ai-design-slop +
+  antislop-reference): tanpa eyebrow pill di atas H1, tanpa sparkle,
+  panah hanya di CTA utama, tanpa wordmark raksasa footer, radius
+  bervariasi per peran, aksen koral hanya momen kunci, status pill
+  hanya untuk status demo nyata.
