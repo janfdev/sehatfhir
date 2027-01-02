@@ -15,6 +15,13 @@ import { ApprovalCard } from "./components/approval-card";
 import { Toaster, toast } from "./components/toast-stack";
 import { KanbanBoard } from "./components/kanban-board";
 import { AppShell, AppShellPage } from "./components/app-shell";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { Label } from "./components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./components/ui/table";
+import { Calendar } from "./components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "./components/ui/popover";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 const authHeaders = () => ({ authorization: `Bearer ${localStorage.getItem("sehatfhir-token") ?? ""}` });
@@ -318,14 +325,14 @@ export function Dashboard() {
           <h1 className="mt-4 font-display text-3xl font-bold">Masuk dashboard</h1>
           <p className="mt-1 text-sm text-neutral-500">Dashboard privat untuk tim klinik dan rumah sakit.</p>
           <label className="mt-6 block text-sm font-semibold">Email
-            <input required type="email" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+            <Input required type="email" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
               className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal outline-none focus:border-teal-700" />
           </label>
           <label className="mt-4 block text-sm font-semibold">Kata sandi
-            <input required type="password" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+            <Input required type="password" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
               className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal outline-none focus:border-teal-700" />
           </label>
-          <button className="mt-6 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white hover:bg-teal-800">Masuk</button>
+          <Button className="mt-6 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white hover:bg-teal-800">Masuk</Button>
           <p className="mt-4 text-xs leading-relaxed text-neutral-500">Akun contoh: ayu@sehatfhir.id / dokter123 · sari@sehatfhir.id / perawat123 · bimo@sehatfhir.id / apotek123 · admin@sehatfhir.id / admin123</p>
         </form>
       </div>
@@ -383,7 +390,7 @@ export function Dashboard() {
               <h2 className="font-display text-xl font-bold">Aktivitas kunjungan</h2>
               <div className="flex gap-2">
                 {([7, 30] as const).map((d) => (
-                  <button key={d} type="button" onClick={() => setActivityDays(d)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${activityDays === d ? "bg-teal-700 text-white" : "bg-neutral-100 text-neutral-600"}`}>{d} hari</button>
+                  <Button key={d} type="button" onClick={() => setActivityDays(d)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${activityDays === d ? "bg-teal-700 text-white" : "bg-neutral-100 text-neutral-600"}`}>{d} hari</Button>
                 ))}
               </div>
             </div>
@@ -426,9 +433,9 @@ export function Dashboard() {
                     <p className="mt-1 font-semibold">{patientName(patient)}</p>
                     <p className="text-sm text-neutral-500">{enc.reasonCode?.[0]?.text}</p>
                     {enc.status !== "finished" ? (
-                      <button type="button" onClick={async (ev) => { ev.stopPropagation(); const next = NEXT[enc.status as Stage]; if (!next) return; const r = await fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) }); if (r.ok) { setEncounters((prev) => prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e))); toast(`${enc.queueNumber} → ${STAGES.find((st) => st.key === next)?.label}`, { type: "success" }); } }} className="mt-3 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800">
+                      <Button type="button" onClick={async (ev) => { ev.stopPropagation(); const next = NEXT[enc.status as Stage]; if (!next) return; const r = await fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) }); if (r.ok) { setEncounters((prev) => prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e))); toast(`${enc.queueNumber} → ${STAGES.find((st) => st.key === next)?.label}`, { type: "success" }); } }} className="mt-3 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800">
                         {STAGES.find((st) => st.key === enc.status)?.action}
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                 );
@@ -453,7 +460,7 @@ export function Dashboard() {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-4">
-              <button
+              <Button
                 type="button"
                 onClick={startScribe}
                 disabled={phase === "listening" || phase === "drafting"}
@@ -461,7 +468,7 @@ export function Dashboard() {
               >
                 {phase === "listening" ? <Pause className="h-5 w-5" /> : <Microphone className="h-5 w-5" />}
                 {phase === "listening" ? "Mendengarkan…" : phase === "drafting" ? "Menyusun draf…" : "Mulai konsultasi"}
-              </button>
+              </Button>
               <div aria-hidden className="flex h-10 items-center gap-1">
                 {Array.from({ length: 24 }).map((_, i) => (
                   <motion.span
@@ -578,14 +585,14 @@ export function Dashboard() {
                   {m.status === "completed" ? "Sudah diambil" : m.status === "on-hold" ? "Siap diambil" : "Sedang disiapkan"}
                 </p>
                 {m.status !== "completed" ? (
-                  <button type="button" className="ml-2 min-h-11 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white"
+                  <Button type="button" className="ml-2 min-h-11 rounded-full bg-neutral-900 px-4 py-2 text-sm font-bold text-white"
                     onClick={async () => {
                       const next = m.status === "active" ? "on-hold" : "completed";
                       await fetch(`${API}/api/pharmacy/${m.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) });
                       void loadMeds();
                     }}>
                     {m.status === "active" ? "Obat siap" : "Sudah diambil"}
-                  </button>
+                  </Button>
                 ) : null}
               </article>
             ))}
@@ -595,8 +602,8 @@ export function Dashboard() {
         ) : null}
         {view === "pasien" ? (<>
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">Daftar pasien</h2><button type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white">+ Registrasi pasien</button></div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.map((pt) => (<button key={pt.id} type="button" onClick={() => setSelectedId(pt.id ?? "")} className={`rounded-2xl border p-4 text-left ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></button>))}</div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">Daftar pasien</h2><Button type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white">+ Registrasi pasien</Button></div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.map((pt) => (<Button key={pt.id} type="button" onClick={() => setSelectedId(pt.id ?? "")} className={`rounded-2xl border p-4 text-left ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></Button>))}</div>
         </section>
         <section aria-label="Riwayat pasien" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="font-display text-2xl font-bold">Riwayat {selected ? patientName(selected) : "pasien"}</h2>
@@ -613,10 +620,10 @@ export function Dashboard() {
             <h2 className="font-display text-2xl font-bold">Ringkasan operasional</h2>
             
             <div className="mt-5 flex flex-wrap items-end gap-3">
-              <label className="text-sm font-semibold">Dari tanggal<input type="date" value={reportFrom} onChange={(e) => setReportFrom(e.target.value)} className="mt-1 block rounded-lg border border-neutral-300 px-3 py-2" /></label>
-              <label className="text-sm font-semibold">Sampai tanggal<input type="date" value={reportTo} onChange={(e) => setReportTo(e.target.value)} className="mt-1 block rounded-lg border border-neutral-300 px-3 py-2" /></label>
-              <button type="button" onClick={async () => { const r = await fetch(`${API}/api/reports/export?from=${reportFrom}&to=${reportTo}`, { headers: authHeaders() }); const blob = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-sehatfhir-${reportFrom || "semua"}-${reportTo || "semua"}.csv`; a.click(); URL.revokeObjectURL(a.href); }} className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800">Export CSV</button>
-              <button type="button" onClick={() => { const now = new Date(); setReportFrom(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`); setReportTo(now.toISOString().slice(0, 10)); }} className="rounded-lg bg-neutral-100 px-4 py-2.5 font-bold text-neutral-700">Bulan ini</button>
+              <div><Label>Dari tanggal</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1 block w-full justify-start font-normal">{reportFrom || "Pilih tanggal"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={reportFrom ? new Date(reportFrom) : undefined} onSelect={(d) => setReportFrom(d ? d.toISOString().slice(0, 10) : "")} /></PopoverContent></Popover></div>
+              <div><Label>Sampai tanggal</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1 block w-full justify-start font-normal">{reportTo || "Pilih tanggal"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={reportTo ? new Date(reportTo) : undefined} onSelect={(d) => setReportTo(d ? d.toISOString().slice(0, 10) : "")} /></PopoverContent></Popover></div>
+              <Button type="button" onClick={async () => { const r = await fetch(`${API}/api/reports/export?from=${reportFrom}&to=${reportTo}`, { headers: authHeaders() }); const blob = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-sehatfhir-${reportFrom || "semua"}-${reportTo || "semua"}.csv`; a.click(); URL.revokeObjectURL(a.href); }} className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800">Export CSV</Button>
+              <Button type="button" onClick={() => { const now = new Date(); setReportFrom(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`); setReportTo(now.toISOString().slice(0, 10)); }} className="rounded-lg bg-neutral-100 px-4 py-2.5 font-bold text-neutral-700">Bulan ini</Button>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{patients.length}</span><span className="block text-sm text-neutral-500">Pasien terdaftar</span></p>
@@ -632,12 +639,12 @@ export function Dashboard() {
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-neutral-500">Antrean menunggu</p>
               <p className="mt-2 font-display text-4xl font-bold">{waiting}</p>
-              <button type="button" onClick={() => setView("antrean")} className="mt-3 text-sm font-bold text-teal-700">Buka papan antrean →</button>
+              <Button type="button" onClick={() => setView("antrean")} className="mt-3 text-sm font-bold text-teal-700">Buka papan antrean →</Button>
             </div>
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-neutral-500">Pasien terdaftar</p>
               <p className="mt-2 font-display text-4xl font-bold">{patients.length}</p>
-              <button type="button" onClick={() => setView("pasien")} className="mt-3 text-sm font-bold text-teal-700">Lihat pasien →</button>
+              <Button type="button" onClick={() => setView("pasien")} className="mt-3 text-sm font-bold text-teal-700">Lihat pasien →</Button>
             </div>
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-neutral-500">Poli buka hari ini</p>
@@ -677,16 +684,16 @@ export function Dashboard() {
         ) : null}
         {view === "stok" ? (
           <section className="mt-8 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
-            <table className="w-full text-left text-sm">
-              <thead><tr className="border-b border-neutral-200 text-neutral-500"><th className="px-5 py-3">Obat</th><th className="px-5 py-3">Stok</th><th className="px-5 py-3">Minimum</th><th className="px-5 py-3">Status</th></tr></thead>
-              <tbody>{stock.map((m) => (
-                <tr key={m.id} className="border-b border-neutral-100">
-                  <td className="px-5 py-3 font-semibold">{m.name}</td>
-                  <td className="px-5 py-3">{m.stock} {m.unit}</td>
-                  <td className="px-5 py-3">{m.min}</td>
-                  <td className="px-5 py-3">{m.stock < m.min ? <span className="font-bold text-red-600">Hampir habis</span> : <span className="font-semibold text-teal-700">Aman</span>}</td>
-                </tr>))}</tbody>
-            </table>
+            <Table className="w-full text-left text-sm">
+              <TableHeader><TableRow><TableHead>Obat</TableHead><TableHead>Stok</TableHead><TableHead>Minimum</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+              <TableBody>{stock.map((m) => (
+                <TableRow>
+                  <TableCell>{m.name}</TableCell>
+                  <TableCell>{m.stock} {m.unit}</TableCell>
+                  <TableCell>{m.min}</TableCell>
+                  <TableCell>{m.stock < m.min ? <span className="font-bold text-red-600">Hampir habis</span> : <span className="font-semibold text-teal-700">Aman</span>}</TableCell>
+                </TableRow>))}</TableBody>
+            </Table>
           </section>
         ) : null}
         {view === "layar" ? (
@@ -704,40 +711,38 @@ export function Dashboard() {
         
         {view === "dokter" ? (
           <section className="mt-8">
-            <button type="button" onClick={loadStaff} className="rounded-lg bg-neutral-100 px-4 py-2 font-bold">Muat daftar</button>
+            <Button type="button" onClick={loadStaff} className="rounded-lg bg-neutral-100 px-4 py-2 font-bold">Muat daftar</Button>
             <div className="mt-4 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
-                <thead><tr className="border-b border-neutral-200 text-neutral-500"><th className="px-5 py-3">Nama</th><th className="px-5 py-3">Email</th><th className="px-5 py-3">Peran</th><th className="px-5 py-3">Aksi</th></tr></thead>
-                <tbody>{staff.map((u) => (
-                  <tr key={u.id} className="border-b border-neutral-100">
-                    <td className="px-5 py-3 font-semibold">{u.name}</td><td className="px-5 py-3">{u.email}</td><td className="px-5 py-3">{u.role}</td>
-                    <td className="flex gap-2 px-5 py-3">
-                      <button type="button" className="font-bold text-teal-700" onClick={async () => { const name = prompt("Nama baru", u.name); if (!name) return; await fetch(`${API}/api/users/${u.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ name }) }); loadStaff(); }}>Ubah</button>
-                      <button type="button" className="font-bold text-red-600" onClick={async () => { if (!confirm(`Hapus ${u.name}?`)) return; await fetch(`${API}/api/users/${u.id}`, { method: "DELETE", headers: authHeaders() }); loadStaff(); }}>Hapus</button>
-                    </td>
-                  </tr>))}</tbody>
-              </table>
+              <Table className="w-full text-left text-sm">
+                <TableHeader><TableRow><TableHead>Nama</TableHead><TableHead>Email</TableHead><TableHead>Peran</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader>
+                <TableBody>{staff.map((u) => (
+                  <TableRow>
+                    <TableCell>{u.name}</TableCell><TableCell>{u.email}</TableCell><TableCell>{u.role}</TableCell>
+                    <TableCell>
+                      <Button type="button" className="font-bold text-teal-700" onClick={async () => { const name = prompt("Nama baru", u.name); if (!name) return; await fetch(`${API}/api/users/${u.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ name }) }); loadStaff(); }}>Ubah</Button>
+                      <Button type="button" className="font-bold text-red-600" onClick={async () => { if (!confirm(`Hapus ${u.name}?`)) return; await fetch(`${API}/api/users/${u.id}`, { method: "DELETE", headers: authHeaders() }); loadStaff(); }}>Hapus</Button>
+                    </TableCell>
+                  </TableRow>))}</TableBody>
+              </Table>
             </div>
             <form className="mt-6 grid gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const r = await fetch(`${API}/api/users`, { method: "POST", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify(staffForm) }); if (r.ok) { setStaffForm({ name: "", email: "", role: "doctor", password: "" }); loadStaff(); toast("Pengguna ditambahkan", { type: "success" }); } else toast("Gagal menambahkan pengguna", { type: "error" }); }}>
               <h3 className="font-display text-lg font-bold sm:col-span-2">Tambah dokter / pengguna</h3>
-              <input required placeholder="Nama, mis. dr. Fauzan" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
-              <input required type="email" placeholder="Email" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
-              <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2">
-                <option value="doctor">Dokter</option><option value="nurse">Perawat</option><option value="pharmacist">Apoteker</option><option value="admin">Admin</option>
-              </select>
-              <input required type="password" placeholder="Kata sandi" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
-              <button type="submit" className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800 sm:col-span-2">Tambah</button>
+              <Input required placeholder="Nama, mis. dr. Fauzan" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
+              <Input required type="email" placeholder="Email" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
+              <Select value={staffForm.role} onValueChange={(v) => setStaffForm({ ...staffForm, role: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="doctor">Dokter</SelectItem><SelectItem value="nurse">Perawat</SelectItem><SelectItem value="pharmacist">Apoteker</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent></Select>
+              <Input required type="password" placeholder="Kata sandi" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
+              <Button type="submit" className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800 sm:col-span-2">Tambah</Button>
             </form>
           </section>
         ) : null}
         {view === "waiting-list" ? (
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl font-bold">Daftar tunggu demo</h2>
-            <button type="button" className="mt-4 min-h-11 rounded-full bg-neutral-900 px-5 py-2.5 font-bold text-white"
+            <Button type="button" className="mt-4 min-h-11 rounded-full bg-neutral-900 px-5 py-2.5 font-bold text-white"
               onClick={async () => {
                 const r = await fetch(`${API}/api/waitlist`, { headers: { authorization: `Bearer ${localStorage.getItem("sehatfhir-token") ?? ""}` } });
                 const d = await r.json(); setWaitlistRows(d.entries ?? []);
-              }}>Muat daftar</button>
+              }}>Muat daftar</Button>
             <div className="mt-4 grid gap-2">{waitlistRows.map((w) => <p key={w.email} className="rounded-xl bg-neutral-50 px-4 py-3"><b>{w.name}</b> · {w.clinic} · {w.email}</p>)}</div>
           </section>
         ) : null}
@@ -761,18 +766,16 @@ export function Dashboard() {
               className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-3xl bg-white p-6 shadow-xl sm:inset-x-0 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
               <h2 className="font-display text-2xl font-bold">Registrasi pasien baru</h2>
               <label className="mt-4 block text-sm font-semibold">Nama lengkap
-                <input required value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
+                <Input required value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <label className="block text-sm font-semibold">Jenis kelamin
-                  <select value={reg.gender} onChange={(e) => setReg({ ...reg, gender: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3 py-3 font-normal">
-                    <option value="female">Perempuan</option><option value="male">Laki-laki</option>
-                  </select></label>
+                  <Select value={reg.gender} onValueChange={(v) => setReg({ ...reg, gender: v })}><SelectTrigger className="mt-1.5 w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">Laki-laki</SelectItem><SelectItem value="female">Perempuan</SelectItem></SelectContent></Select></label>
                 <label className="block text-sm font-semibold">Tanggal lahir
-                  <input required type="date" value={reg.birthDate} onChange={(e) => setReg({ ...reg, birthDate: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3 py-3 font-normal" /></label>
+                  <Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1.5 w-full justify-start font-normal">{reg.birthDate || "Pilih tanggal lahir"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" captionLayout="dropdown" selected={reg.birthDate ? new Date(reg.birthDate) : undefined} onSelect={(d) => setReg({ ...reg, birthDate: d ? d.toISOString().slice(0, 10) : "" })} /></PopoverContent></Popover></label>
               </div>
               <label className="mt-3 block text-sm font-semibold">Keluhan
-                <input required value={reg.complaint} onChange={(e) => setReg({ ...reg, complaint: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
-              <button className="mt-5 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white">Daftarkan & ambil antrean</button>
+                <Input required value={reg.complaint} onChange={(e) => setReg({ ...reg, complaint: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
+              <Button className="mt-5 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white">Daftarkan & ambil antrean</Button>
             </motion.form>
           </>
         ) : null}

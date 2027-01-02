@@ -605,3 +605,13 @@ ael.Requirement("staff_crud") {
     title = "Doctor and user CRUD"
     statement = "Admins create, rename, re-role, reset passwords, and delete doctor and staff accounts; other roles cannot reach the users API."
 }
+
+ael.Decision("shadcn_components_only") {
+    title = "shadcn components, no native form elements"
+    statement = "Forms and tables use shadcn Button, Input, Label, Select, Table, Calendar, and Popover; native input/select/button/table elements are not used in app code."
+    rationale = "Owner instruction 2027-01-02: audit all code, no native HTML form elements, calendar from shadcn."
+    governs = [ref.component("web_app")]
+    rejected_alternatives = {
+        native_date_input = "Browser-dependent look, inconsistent with the design system."
+    }
+}

@@ -1,3 +1,5 @@
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
 import { useEffect, useState } from "react";
 import { MotionConfig, motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Check, Github, Linkedin } from "iconoir-react";
@@ -269,7 +271,7 @@ function LiveDashboard() {
       </div>
       <div className="flex gap-2 border-t border-ink-900/10 px-5 py-3">
         {SCENES.map((name, i) => (
-          <button
+          <Button
             key={name}
             type="button"
             aria-label={`Adegan ${name}`}
@@ -319,18 +321,18 @@ function WaitlistForm({ dark = false }: { dark?: boolean }) {
   return (
     <form onSubmit={submit} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <input name="name" required placeholder="Nama Anda" aria-label="Nama Anda" className={input} />
-        <input name="clinic" required placeholder="Nama klinik" aria-label="Nama klinik" className={input} />
+        <Input name="name" required placeholder="Nama Anda" aria-label="Nama Anda" className={input} />
+        <Input name="clinic" required placeholder="Nama klinik" aria-label="Nama klinik" className={input} />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input name="email" type="email" required placeholder="Email Anda" aria-label="Email" className={input} />
-        <button
+        <Input name="email" type="email" required placeholder="Email Anda" aria-label="Email" className={input} />
+        <Button
           type="submit"
           disabled={state === "sending"}
           className="shrink-0 rounded-full bg-coral-500 px-6 py-3 font-bold text-white hover:bg-coral-600 disabled:opacity-60"
         >
           {state === "sending" ? "Mendaftarkan…" : "Minta demo gratis"}
-        </button>
+        </Button>
       </div>
       {state === "error" ? (
         <p className={`text-sm font-semibold ${dark ? "text-apricot-300" : "text-coral-600"}`}>
