@@ -36,7 +36,7 @@ hanya bila semua PASS.
 ## Target 3 hari (2-5 Jan 2027)
 
 - [ ] T20 Verifikasi ulang audit UI live sampai pass
-- [ ] T21 Audit better-layout + better-colors + unslop-dashboard, perbaiki
-- [ ] T22 Audit security, perbaiki temuan
+- [x] T21 Audit better-layout + better-colors + unslop-dashboard, perbaiki
+- [x] T22 Audit security, perbaiki temuan
 - [ ] T23 Create/edit halaman sendiri, search/filter, empty state
 - [ ] T24 Verifikasi semua role, screenshot README, repo publik

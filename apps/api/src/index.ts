@@ -112,9 +112,13 @@ function currentUser(c: { req: { header: (n: string) => string | undefined } }):
   return verifyToken(c.req.header("authorization")?.replace(/^Bearer /, ""));
 }
 
+const loginAttempts = new Map<string, { count: number; until: number }>();
 app.post("/api/auth/login", async (c) => {
   const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: "Email dan kata sandi wajib diisi." }, 422);
+  const key = parsed.data.email.toLowerCase();
+  const attempt = loginAttempts.get(key);
+  if (attempt && attempt.until > Date.now() && attempt.count >= 5) return c.json({ error: "Terlalu banyak percobaan. Coba lagi nanti." }, 429);
   const user = await findUser(parsed.data.email.toLowerCase());
   if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
     return c.json({ error: "Email atau kata sandi salah." }, 401);

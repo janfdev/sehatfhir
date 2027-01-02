@@ -321,11 +321,11 @@ function WaitlistForm({ dark = false }: { dark?: boolean }) {
   return (
     <form onSubmit={submit} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Input name="name" required placeholder="Nama Anda" aria-label="Nama Anda" className={input} />
-        <Input name="clinic" required placeholder="Nama klinik" aria-label="Nama klinik" className={input} />
+        <label className="grid gap-1 text-sm font-semibold">Nama Anda<Input name="name" required placeholder="Nama Anda" className={input} /></label>
+        <label className="grid gap-1 text-sm font-semibold">Nama klinik / rumah sakit<Input name="clinic" required placeholder="Nama klinik" className={input} /></label>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Input name="email" type="email" required placeholder="Email Anda" aria-label="Email" className={input} />
+        <label className="grid flex-1 gap-1 text-sm font-semibold">Email<Input name="email" type="email" required placeholder="Email Anda" className={input} /></label>
         <Button variant="outline"
           type="submit"
           disabled={state === "sending"}
@@ -340,7 +340,7 @@ function WaitlistForm({ dark = false }: { dark?: boolean }) {
         </p>
       ) : (
         <p className={`text-sm ${dark ? "text-emerald-50/75" : "text-ink-500"}`}>
-          Demo diberikan bergiliran untuk klinik yang mendaftar. Tanpa kartu kredit, tanpa kewajiban.
+          Demo diberikan bergiliran. Data Anda hanya dipakai untuk menghubungi soal demo, tidak dibagikan ke pihak lain.
         </p>
       )}
     </form>
