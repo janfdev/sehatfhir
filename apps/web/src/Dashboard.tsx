@@ -10,6 +10,10 @@ import {
   Microphone,
   Notes,
   Pause,
+  Trash,
+  EditPencil,
+  Plus,
+  Download,
 } from "iconoir-react";
 import { ApprovalCard } from "./components/approval-card";
 import { Toaster, toast } from "./components/toast-stack";
@@ -352,7 +356,7 @@ export function Dashboard() {
         current={view}
         onNavigate={(id) => setView(id as View)}
         look={{ sidebar: "full", accent: "#0f766e", onAccent: "#ffffff", corners: "soft", density: "comfortable" }}
-        workspaces={[{ id: "klinik", name: "SehatFHIR", detail: "Klinik dr. Ayu", logo: <img src="/logo-mark.svg" alt="" aria-hidden className="h-6 w-6" /> }]}
+        workspaces={[{ id: "klinik", name: "SehatFHIR", detail: "Klinik dr. Ayu", logo: <img src="/logo-mark.svg" alt="SehatFHIR" className="mx-auto h-8 w-8 object-contain" /> }]}
         workspace="klinik"
         user={{ name: user.name, detail: user.role }}
         userMenu={[{ id: "keluar", label: "Keluar", onSelect: () => { localStorage.removeItem("sehatfhir-token"); localStorage.removeItem("sehatfhir-user"); setUser(null); } }]}
@@ -623,7 +627,7 @@ export function Dashboard() {
             <div className="mt-5 flex flex-wrap items-end gap-3">
               <div><Label>Dari tanggal</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1 block w-full justify-start font-normal">{reportFrom || "Pilih tanggal"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={reportFrom ? new Date(reportFrom) : undefined} onSelect={(d) => setReportFrom(d ? d.toISOString().slice(0, 10) : "")} /></PopoverContent></Popover></div>
               <div><Label>Sampai tanggal</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1 block w-full justify-start font-normal">{reportTo || "Pilih tanggal"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={reportTo ? new Date(reportTo) : undefined} onSelect={(d) => setReportTo(d ? d.toISOString().slice(0, 10) : "")} /></PopoverContent></Popover></div>
-              <Button variant="outline" type="button" onClick={async () => { const r = await fetch(`${API}/api/reports/export?from=${reportFrom}&to=${reportTo}`, { headers: authHeaders() }); const blob = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-sehatfhir-${reportFrom || "semua"}-${reportTo || "semua"}.csv`; a.click(); URL.revokeObjectURL(a.href); }} className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800">Export CSV</Button>
+              <Button variant="outline" type="button" onClick={async () => { const r = await fetch(`${API}/api/reports/export?from=${reportFrom}&to=${reportTo}`, { headers: authHeaders() }); const blob = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-sehatfhir-${reportFrom || "semua"}-${reportTo || "semua"}.csv`; a.click(); URL.revokeObjectURL(a.href); }} className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800"><Download className="h-4 w-4" /> Export CSV</Button>
               <Button variant="outline" type="button" onClick={() => { const now = new Date(); setReportFrom(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`); setReportTo(now.toISOString().slice(0, 10)); }} className="rounded-lg bg-neutral-100 px-4 py-2.5 font-bold text-neutral-700">Bulan ini</Button>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -712,13 +716,13 @@ export function Dashboard() {
         
         {view === "dokter" ? (
           <section className="mt-8">
-            <Button type="button" onClick={loadStaff} className="rounded-lg bg-neutral-100 px-4 py-2 font-bold">Muat daftar</Button>
+            <Button variant="outline" type="button" onClick={loadStaff} className="rounded-lg bg-neutral-100 px-4 py-2 font-bold"><Download className="h-4 w-4" /> Muat daftar</Button>
             <div className="mt-4 rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm">
               <DataTable rows={staff} noun={["pengguna", "pengguna"]} searchPlaceholder="Cari nama atau email" columns={[
                 { key: "name", header: "Nama", searchable: true, editable: true, card: "title" },
                 { key: "email", header: "Email", searchable: true, editable: true, card: "subtitle" },
                 { key: "role", header: "Peran", searchable: true },
-                { key: "aksi", header: "Aksi", cell: (u) => (<span><Button type="button" variant="ghost" className="font-bold text-red-600" onClick={async () => { if (!confirm(`Hapus ${u.name}?`)) return; await fetch(`${API}/api/users/${u.id}`, { method: "DELETE", headers: authHeaders() }); loadStaff(); }}>Hapus</Button></span>) },
+                { key: "aksi", header: "Aksi", cell: (u) => (<span><Button type="button" variant="ghost" className="font-bold text-red-600" onClick={async () => { if (!confirm(`Hapus ${u.name}?`)) return; await fetch(`${API}/api/users/${u.id}`, { method: "DELETE", headers: authHeaders() }); loadStaff(); }}><Trash className="h-4 w-4" /> Hapus</Button></span>) },
               ]} onEdit={async (u, key, value) => { const r = await fetch(`${API}/api/users/${u.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ [key]: value }) }); if (!r.ok) throw new Error("gagal"); loadStaff(); }} />
             </div>
             <form className="mt-6 grid gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const r = await fetch(`${API}/api/users`, { method: "POST", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify(staffForm) }); if (r.ok) { setStaffForm({ name: "", email: "", role: "doctor", password: "" }); loadStaff(); toast("Pengguna ditambahkan", { type: "success" }); } else toast("Gagal menambahkan pengguna", { type: "error" }); }}>
@@ -727,7 +731,7 @@ export function Dashboard() {
               <Input required type="email" placeholder="Email" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
               <Select value={staffForm.role} onValueChange={(v) => setStaffForm({ ...staffForm, role: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="doctor">Dokter</SelectItem><SelectItem value="nurse">Perawat</SelectItem><SelectItem value="pharmacist">Apoteker</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent></Select>
               <Input required type="password" placeholder="Kata sandi" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
-              <Button type="submit" className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800 sm:col-span-2">Tambah</Button>
+              <Button type="submit" className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800 sm:col-span-2"><Plus className="h-4 w-4" /> Tambah</Button>
             </form>
           </section>
         ) : null}
@@ -738,7 +742,7 @@ export function Dashboard() {
               onClick={async () => {
                 const r = await fetch(`${API}/api/waitlist`, { headers: { authorization: `Bearer ${localStorage.getItem("sehatfhir-token") ?? ""}` } });
                 const d = await r.json(); setWaitlistRows(d.entries ?? []);
-              }}>Muat daftar</Button>
+              }}><Download className="h-4 w-4" /> Muat daftar</Button>
             <div className="mt-4 grid gap-2">{waitlistRows.map((w) => <p key={w.email} className="rounded-xl bg-neutral-50 px-4 py-3"><b>{w.name}</b> · {w.clinic} · {w.email}</p>)}</div>
           </section>
         ) : null}
