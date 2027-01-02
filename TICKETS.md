@@ -31,12 +31,12 @@ hanya bila semua PASS.
 - [x] T17 Permission role bisa di-manage admin/IT (matriks, tabel role_permissions, TDD)
 - [x] T18 Audit UI tahap 1: empty state jadwal/stok/aktivitas, label Indonesia, Pasien baru hanya admin/dokter/perawat, chart kunjungan dari data
 - [x] T19 Audit UI tahap 2: permission admin konsisten, pengaturan role terbaru
-- [ ] T20 Verifikasi ulang audit UI live sampai pass
+- [x] T20 Verifikasi ulang audit UI live sampai pass
 
 ## Target 3 hari (2-5 Jan 2027)
 
-- [ ] T20 Verifikasi ulang audit UI live sampai pass
+- [x] T20 Verifikasi ulang audit UI live sampai pass
 - [x] T21 Audit better-layout + better-colors + unslop-dashboard, perbaiki
 - [x] T22 Audit security, perbaiki temuan
 - [x] T23 Create/edit halaman sendiri, search/filter, empty state
-- [ ] T24 Verifikasi semua role, screenshot README, repo publik
+- [x] T24 Verifikasi semua role, screenshot README, repo publik

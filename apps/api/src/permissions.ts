@@ -8,7 +8,7 @@ export type PermissionMap = Record<string, string[]>;
 export const DEFAULT_PERMISSIONS: PermissionMap = {
   admin: [...FEATURES, "permission"],
   owner: ["hari-ini", "kasir", "laporan", "pengaturan"],
-  it: ["hari-ini", "dokter", "pengaturan"],
+  it: ["hari-ini", "dokter", "permission", "pengaturan"],
   doctor: ["hari-ini", "antrean", "pasien", "ruang-periksa", "resep", "jadwal", "layar", "laporan", "pengaturan"],
   nurse: ["hari-ini", "antrean", "pasien", "jadwal", "layar", "pengaturan"],
   pharmacist: ["hari-ini", "resep", "stok", "layar", "kasir", "pengaturan"],
