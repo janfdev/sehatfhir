@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/logo-dark.svg" />
-    <img src="apps/web/public/logo.svg" alt="SehatFHIR" width="320" />
-  </picture>
+  <img src="apps/web/public/logo-mark.svg" alt="SehatFHIR" width="96" />
 </p>
 
 <h1 align="center">SehatFHIR</h1>
