@@ -27,6 +27,7 @@ app.use("/api/*", async (c, next) => {
   const roleRules: Array<[RegExp, string[]]> = [
     [/^\/api\/waitlist$/, ["admin"]],
     [/^\/api\/users/, ["admin"]],
+    [/^\/api\/admin/, ["admin"]],
     [/^\/api\/stock$/, ["admin", "pharmacist"]],
     [/^\/api\/pharmacy/, ["admin", "doctor", "pharmacist"]],
     [/^\/api\/reports/, ["admin", "doctor"]],
@@ -318,4 +319,52 @@ app.patch("/api/users/:id", async (c) => {
 app.delete("/api/users/:id", async (c) => {
   await deleteUser(c.req.param("id"));
   return c.json({ status: "dihapus" });
+});
+
+// Rich connected seed (admin): patients across 30 days with observations,
+// conditions, prescriptions (pharmacy queue), and SOAP compositions.
+app.post("/api/admin/seed", async (c) => {
+  const names: Array<[string, string, string, string, string, string, string]> = [
+    ["fauzan", "Fauzan", "Ramadhan", "male", "1998-04-12", "Demam dan menggigil", "R50.9"],
+    ["lestari", "Lestari", "Ningrum", "female", "1992-08-25", "Kontrol tekanan darah", "I10"],
+    ["joko", "Joko", "Susilo", "male", "1980-01-19", "Nyeri punggung bawah", "M54.5"],
+    ["dewi", "Dewi", "Anggraini", "female", "2000-11-02", "Batuk berdahak", "J06.9"],
+    ["rudi", "Rudi", "Hartono", "male", "1975-06-30", "Kontrol gula darah", "E11.9"],
+    ["sariwati", "Sari", "Wulandari", "female", "1995-02-14", "Sakit gigi geraham", "K08.8"],
+    ["bambang", "Bambang", "Wijaya", "male", "1968-09-09", "Sesak napas ringan", "J45.9"],
+    ["putri", "Putri", "Ayu", "female", "2015-05-21", "Demam anak", "R50.9"],
+    ["hendra", "Hendra", "Gunawan", "male", "1988-12-01", "Diare akut", "A09"],
+    ["nur", "Nur", "Hidayah", "female", "1990-03-17", "Kontrol kehamilan", "Z34.9"],
+  ];
+  let created = 0;
+  for (const [i, [id, given, family, gender, birthDate, complaint, icd]] of names.entries()) {
+    const daysAgo = i * 3;
+    const when = new Date(Date.now() - daysAgo * 86400000).toISOString();
+    const exists = await repo.getById("Patient", id);
+    if (!exists) {
+      await repo.create({ resourceType: "Patient", id, active: true, identifier: [{ system: "urn:sehatfhir:kartu-berobat", value: `KB-${2000 + i}` }], name: [{ given: [given], family }], gender: gender as "male" | "female", birthDate });
+      created++;
+    }
+    const encId = `kunjungan-${id}`;
+    if (!(await repo.getById("Encounter", encId))) {
+      await repo.create({ resourceType: "Encounter", id: encId, status: i < 3 ? "planned" : "finished", class: { system: "http://terminology.hl7.org/CodeSystem/v3-ActCode", code: "AMB", display: "ambulatory" }, subject: { reference: `Patient/${id}`, display: `${given} ${family}` }, period: { start: when }, reasonCode: [{ text: complaint }], queueNumber: `A-${String(21 + i).padStart(3, "0")}` });
+    }
+    const obsId = `obs-${id}-suhu`;
+    if (!(await repo.getById("Observation", obsId))) {
+      await repo.create({ resourceType: "Observation", id: obsId, status: "final", code: { coding: [{ system: "http://loinc.org", code: "8310-5", display: "Body temperature" }], text: "Suhu tubuh" }, subject: { reference: `Patient/${id}` }, encounter: { reference: `Encounter/${encId}` }, effectiveDateTime: when, valueQuantity: { value: 36.5 + (i % 4) * 0.6, unit: "Cel", system: "http://unitsofmeasure.org", code: "Cel" } });
+    }
+    const condId = `cond-${id}`;
+    if (!(await repo.getById("Condition", condId))) {
+      await repo.create({ resourceType: "Condition", id: condId, clinicalStatus: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/condition-clinical", code: "active" }] }, code: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10", code: icd }], text: complaint }, subject: { reference: `Patient/${id}` }, encounter: { reference: `Encounter/${encId}` }, recordedDate: when });
+    }
+    const medId = `resep-${id}`;
+    if (!(await repo.getById("MedicationRequest", medId))) {
+      await repo.create({ resourceType: "MedicationRequest", id: medId, status: i < 2 ? "active" : i < 4 ? "on-hold" : "completed", intent: "order", medicationCodeableConcept: { text: i % 2 ? "Amoksisilin 500 mg" : "Parasetamol 500 mg" }, subject: { reference: `Patient/${id}`, display: `${given} ${family}` }, encounter: { reference: `Encounter/${encId}` }, authoredOn: when, dosageInstruction: [{ text: "3 kali sehari sesudah makan" }] });
+    }
+    const compId = `catatan-${id}`;
+    if (!(await repo.getById("Composition", compId))) {
+      await repo.create({ resourceType: "Composition", id: compId, status: "final", type: { coding: [{ system: "http://loinc.org", code: "11506-3", display: "Progress note" }], text: "Catatan SOAP" }, subject: { reference: `Patient/${id}` }, encounter: { reference: `Encounter/${encId}` }, date: when, author: [{ display: "dr. Ayu Lestari" }], title: `Catatan kunjungan ${given} ${family}`, section: [{ title: "Keluhan", text: { status: "generated", div: `<div xmlns="http://www.w3.org/1999/xhtml">${complaint}</div>` } }, { title: "Rencana", text: { status: "generated", div: `<div xmlns="http://www.w3.org/1999/xhtml">Obat sesuai resep, kontrol bila keluhan berlanjut.</div>` } }] });
+    }
+  }
+  return c.json({ status: "seed selesai", patientsCreated: created, totalSeedPatients: names.length });
 });

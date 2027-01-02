@@ -615,3 +615,8 @@ ael.Decision("shadcn_components_only") {
         native_date_input = "Browser-dependent look, inconsistent with the design system."
     }
 }
+
+ael.Requirement("connected_seed") {
+    title = "Connected seed data"
+    statement = "Admin seed fills every menu with connected data: patients, encounters across 30 days, observations, conditions, prescriptions, and SOAP compositions."
+}
