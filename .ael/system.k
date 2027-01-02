@@ -635,3 +635,14 @@ ael.Requirement("admin_full_crud") {
     title = "Admin full CRUD and user data table"
     statement = "Admin sees every menu and passes every role rule; user management uses the Hairline data table with search, inline edit, and delete; patient cards stay readable."
 }
+
+ael.Decision("scalar_api_docs") {
+    title = "Scalar API documentation"
+    statement = "Backend documentation is OpenAPI 3.1 rendered by Scalar at /docs with /openapi.json, instead of Swagger UI."
+    rationale = "Owner chose Scalar 2027-01-02 for modern documentation with a built-in API client."
+    governs = [ref.component("api_server")]
+    rejected_alternatives = {
+        swagger_ui = "Older look, owner asked for modern documentation."
+        redoc = "Clean but no try-it client."
+    }
+}

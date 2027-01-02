@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { Scalar } from "@scalar/hono-api-reference";
+import { openApiSpec } from "./openapi";
 import { cors } from "hono/cors";
 import {
   createClinical,
@@ -38,6 +40,8 @@ app.use("/api/*", async (c, next) => {
   return next();
 });
 
+app.get("/openapi.json", (c) => c.json(openApiSpec));
+app.get("/docs", Scalar({ url: "/openapi.json", theme: "kepler", pageTitle: "SehatFHIR API" }));
 app.get("/health", (c) => c.json({ status: "ok", service: "sehatfhir-api", storage: storageMode }));
 app.get("/health/db", async (c) => {
   try {
