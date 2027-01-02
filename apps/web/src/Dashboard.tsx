@@ -636,7 +636,7 @@ export function Dashboard() {
           <div className="mt-4 grid gap-2 text-sm sm:grid-cols-5">
             {history ? Object.entries(history).map(([type, rows]) => (
               <p key={type} className="rounded-xl bg-neutral-50 px-3 py-2.5"><span className="font-display text-xl font-bold">{rows.length}</span><span className="block text-neutral-500">{type}</span></p>
-            )) : <p className="text-neutral-500">Memuat riwayat…</p>}
+            )) : <div className="grid gap-2" aria-label="Memuat riwayat"><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /></div>}
           </div>
         </section>
 
@@ -645,7 +645,7 @@ export function Dashboard() {
         {view === "kasir" ? (
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl font-bold">Kasir & QRIS</h2>
-            <p className="mt-1 text-sm text-neutral-600">Tagihan dari kunjungan selesai: jasa dokter + obat. Buat QRIS, lalu simulate bayar.</p>
+            <p className="mt-1 text-sm text-neutral-600">Tagihan dari kunjungan selesai: jasa dokter + obat. Buat QRIS, lalu simulasi bayar.</p>
             {revenue ? <p className="mt-3 font-bold text-teal-700">Pendapatan terbayar: Rp{revenue.totalRevenue.toLocaleString("id-ID")} · {revenue.paidCount} lunas · {revenue.unpaidCount} belum</p> : null}
             {loadingList ? <div className="mt-4 grid gap-2"><div className="h-16 animate-pulse rounded-xl bg-neutral-200" /><div className="h-16 animate-pulse rounded-xl bg-neutral-200" /></div> : (
             <div className="mt-5 grid gap-3 md:grid-cols-2">
