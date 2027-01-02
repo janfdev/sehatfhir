@@ -38,5 +38,5 @@ hanya bila semua PASS.
 - [ ] T20 Verifikasi ulang audit UI live sampai pass
 - [x] T21 Audit better-layout + better-colors + unslop-dashboard, perbaiki
 - [x] T22 Audit security, perbaiki temuan
-- [ ] T23 Create/edit halaman sendiri, search/filter, empty state
+- [x] T23 Create/edit halaman sendiri, search/filter, empty state
 - [ ] T24 Verifikasi semua role, screenshot README, repo publik

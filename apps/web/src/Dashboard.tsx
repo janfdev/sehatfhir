@@ -186,6 +186,7 @@ export function Dashboard() {
   const [staffForm, setStaffForm] = useState({ name: "", email: "", role: "doctor", password: "" });
   const loadStaff = () => { setLoadingList(true); return fetch(`${API}/api/users`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStaff(d.users ?? [])).catch(() => {}).finally(() => setLoadingList(false)); };
   const [loadingList, setLoadingList] = useState(false);
+  const [patientQuery, setPatientQuery] = useState("");
   const [permissions, setPermissions] = useState<Record<string, string[]>>({});
   const loadPermissions = () => { setLoadingList(true); fetch(`${API}/api/permissions`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setPermissions(d.permissions ?? {})).catch(() => {}).finally(() => setLoadingList(false)); };
   const [invoices, setInvoices] = useState<Array<{id:string;patient:string;queue:string;doctorFee:number;medicineFee:number;total:number;status:string;qris?:string}>>([]);
@@ -626,7 +627,9 @@ export function Dashboard() {
         {view === "pasien" ? (<>
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">Daftar pasien</h2><Button variant="outline" type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white">+ Registrasi pasien</Button></div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.map((pt) => (<Button key={pt.id} type="button" variant="ghost" onClick={() => setSelectedId(pt.id ?? "")} className={`h-auto justify-start rounded-2xl border p-4 text-left text-neutral-900 hover:bg-teal-50 ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200 bg-white"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></Button>))}</div>
+          <Input value={patientQuery} onChange={(e) => setPatientQuery(e.target.value)} placeholder="Cari nama atau nomor kartu pasien" className="mt-4 max-w-md rounded-xl border border-neutral-300 px-4 py-3" />
+          {patients.filter((pt) => patientName(pt).toLowerCase().includes(patientQuery.toLowerCase()) || (pt.identifier?.[0]?.value ?? "").toLowerCase().includes(patientQuery.toLowerCase())).length === 0 ? <p className="mt-4 rounded-xl bg-neutral-50 p-5 text-neutral-600">Tidak ada pasien yang cocok. Coba kata kunci lain atau daftarkan pasien baru.</p> : null}
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.filter((pt) => patientName(pt).toLowerCase().includes(patientQuery.toLowerCase()) || (pt.identifier?.[0]?.value ?? "").toLowerCase().includes(patientQuery.toLowerCase())).map((pt) => (<Button key={pt.id} type="button" variant="ghost" onClick={() => setSelectedId(pt.id ?? "")} className={`h-auto justify-start rounded-2xl border p-4 text-left text-neutral-900 hover:bg-teal-50 ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200 bg-white"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></Button>))}</div>
         </section>
         <section aria-label="Riwayat pasien" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="font-display text-2xl font-bold">Riwayat {selected ? patientName(selected) : "pasien"}</h2>
@@ -837,8 +840,11 @@ export function Dashboard() {
             <motion.button type="button" aria-label="Tutup pendaftaran" onClick={() => setRegOpen(false)}
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-neutral-900/50" />
             <motion.form onSubmit={register} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}
-              className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-3xl bg-white p-6 shadow-xl sm:inset-x-0 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
+              className="fixed inset-0 z-50 overflow-y-auto bg-neutral-50 p-4 sm:p-8">
+              <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <Button type="button" variant="ghost" onClick={() => setRegOpen(false)} className="mb-3 font-bold text-teal-700">← Kembali</Button>
               <h2 className="font-display text-2xl font-bold">Registrasi pasien baru</h2>
+              <p className="mt-1 text-sm text-neutral-600">Halaman pendaftaran tersendiri. Setelah disimpan pasien langsung masuk antrean.</p>
               <Label className="mt-4 block text-sm font-semibold">Nama lengkap
                 <Input required value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></Label>
               <div className="mt-3 grid grid-cols-2 gap-3">
@@ -849,7 +855,7 @@ export function Dashboard() {
               </div>
               <Label className="mt-3 block text-sm font-semibold">Keluhan
                 <Input required value={reg.complaint} onChange={(e) => setReg({ ...reg, complaint: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></Label>
-              <Button className="mt-5 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white">Daftarkan & ambil antrean</Button>
+              <Button className="mt-5 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white">Daftarkan & ambil antrean</Button></div>
             </motion.form>
           </>
         ) : null}

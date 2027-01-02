@@ -688,7 +688,7 @@ export function App() {
               </nav>
             </div>
             <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-6 text-sm text-white/60">
-              <p>© 2027 SehatFHIR — dibuat oleh Rizqi Noor Fauzan</p>
+              <p>© 2027 SehatFHIR — dibuat oleh Rizqi Noor Fauzan · Open source MIT · Data demo fiktif, bukan untuk layanan klinis nyata tanpa penyesuaian dan persetujuan resmi</p>
               <p>Cirebon, Indonesia</p>
             </div>
           </div>
