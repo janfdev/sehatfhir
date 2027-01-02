@@ -30,3 +30,5 @@ hanya bila semua PASS.
 - [x] T16 Konfigurasi branding/biaya via env, CONTRIBUTING, template issue/PR
 - [x] T17 Permission role bisa di-manage admin/IT (matriks, tabel role_permissions, TDD)
 - [x] T18 Audit UI tahap 1: empty state jadwal/stok/aktivitas, label Indonesia, Pasien baru hanya admin/dokter/perawat, chart kunjungan dari data
+- [x] T19 Audit UI tahap 2: permission admin konsisten, pengaturan role terbaru
+- [ ] T20 Verifikasi ulang audit UI live sampai pass

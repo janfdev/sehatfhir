@@ -6,7 +6,7 @@ export const ROLES = ["admin", "owner", "it", "doctor", "nurse", "pharmacist"] a
 export type PermissionMap = Record<string, string[]>;
 
 export const DEFAULT_PERMISSIONS: PermissionMap = {
-  admin: [...FEATURES],
+  admin: [...FEATURES, "permission"],
   owner: ["hari-ini", "kasir", "laporan", "pengaturan"],
   it: ["hari-ini", "dokter", "pengaturan"],
   doctor: ["hari-ini", "antrean", "pasien", "ruang-periksa", "resep", "jadwal", "layar", "laporan", "pengaturan"],
