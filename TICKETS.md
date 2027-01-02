@@ -20,5 +20,5 @@ hanya bila semua PASS.
 - [x] T09 Tagihan itemized dari resep asli (harga obat dari stok), test TDD
 - [x] T10 Audit log per user (actor + role asli), halaman IT, test TDD
 - [x] T11 Dashboard owner: pendapatan chart 7/30 hari, kunjungan per poli, dokter tersibuk
-- [ ] T12 Landing representasi 6 role + QRIS untuk show client
+- [x] T12 Landing representasi 6 role + QRIS untuk show client
 - [ ] T13 Verifikasi live semua role, screenshot README diperbarui

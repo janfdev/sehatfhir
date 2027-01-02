@@ -85,7 +85,7 @@ const FAQ = [
   {
     q: "Siapa saja yang bisa melihat data pasien?",
     short: "Sesuai peran",
-    a: "Dokter, perawat, dan admin punya akses sesuai perannya, dan setiap akses ke rekam medis tercatat.",
+    a: "Owner, admin, dokter, perawat, apoteker, dan tim IT punya akses sesuai perannya, dan setiap akses ke rekam medis tercatat.",
   },
 ];
 
@@ -589,7 +589,9 @@ export function App() {
               {[
                 ["Dokter", "Berhenti mengetik sambil memeriksa. Draf catatan sudah menunggu; Anda membaca, mengubah seperlunya, menyetujui. Keputusan medis tidak pernah diambil AI."],
                 ["Perawat & loket", "Antrean bergerak. Pasien lama dikenali dari nama, pasien baru didaftarkan sekali. Tidak ada lagi buku besar yang dicari-cari halamannya."],
-                ["Pemilik klinik", "Setiap kunjungan, resep, dan akses ke rekam medis tercatat dan bisa ditelusuri. Klinik kecil, tertibnya seperti rumah sakit besar."],
+                ["Apoteker & kasir", "Resep masuk antrean farmasi, stok terpantau, tagihan dibuat otomatis dan pasien membayar dengan QRIS."],
+                ["Pemilik rumah sakit", "Pendapatan, kunjungan per poli, dan tagihan lunas terlihat dalam satu dashboard, tanpa mengubah data klinis."],
+                ["Tim IT", "Pengguna, peran, dan audit log siapa mengubah apa, tanpa akses ke data klinis pasien."],
                 ["Pasien", "Tidak mengulang cerita yang sama di setiap kunjungan. Pulang dengan resep yang terbaca jelas dan riwayat yang tidak hilang."],
               ].map(([role, body]) => (
                 <div key={role} className="grid gap-2 border-t border-ink-900/15 py-7 sm:grid-cols-[240px_1fr] sm:gap-10">
