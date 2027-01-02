@@ -29,3 +29,4 @@ hanya bila semua PASS.
 - [x] T15 docker-compose sekali jalan (db + api + web), .env.example, LICENSE MIT
 - [x] T16 Konfigurasi branding/biaya via env, CONTRIBUTING, template issue/PR
 - [x] T17 Permission role bisa di-manage admin/IT (matriks, tabel role_permissions, TDD)
+- [x] T18 Audit UI tahap 1: empty state jadwal/stok/aktivitas, label Indonesia, Pasien baru hanya admin/dokter/perawat, chart kunjungan dari data

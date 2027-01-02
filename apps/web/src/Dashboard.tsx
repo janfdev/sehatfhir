@@ -111,13 +111,13 @@ const HOURS = [
   ["13", 4], ["14", 8], ["15", 6], ["16", 3], ["17", 2],
 ] as const;
 
-function VisitChart() {
+function VisitChart({ total }: { total: number }) {
   const max = Math.max(...HOURS.map(([, v]) => v));
   return (
     <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-xl font-bold">Kunjungan per jam</h2>
-        <p className="text-sm text-neutral-500">Puncak pukul 09.00 — antrean paling panjang sebelum jam sepuluh.</p>
+        <p className="text-sm text-neutral-600">{total} kunjungan tercatat hari ini.</p>
       </div>
       <div className="mt-6 flex h-40 items-end gap-1.5 overflow-hidden sm:gap-3">
         {HOURS.map(([hour, value], i) => (
@@ -377,7 +377,7 @@ export function Dashboard() {
         workspace="klinik"
         user={{ name: user.name, detail: user.role }}
         userMenu={[{ id: "keluar", label: "Keluar", onSelect: () => { localStorage.removeItem("sehatfhir-token"); localStorage.removeItem("sehatfhir-user"); setUser(null); } }]}
-        primary={{ label: "Pasien baru", onSelect: () => setRegOpen(true) }}
+        primary={["admin","doctor","nurse"].includes(user?.role ?? "") ? { label: "Pasien baru", onSelect: () => setRegOpen(true) } : undefined}
       >
       <AppShellPage title={NAV.find((n) => n.view === view)?.label ?? "Dashboard"}>
       <main className="w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -402,7 +402,7 @@ export function Dashboard() {
           ))}
         </section>
 
-        <VisitChart />
+        <VisitChart total={encounters.length} />
         </>) : null}
 
         
@@ -416,7 +416,7 @@ export function Dashboard() {
                 ))}
               </div>
             </div>
-            <ChartContainer config={{ visits: { label: "Kunjungan", color: "#0f766e" } }} className="mt-5 h-56 w-full">
+            {activity.every((a) => a.visits === 0) ? <p className="mt-5 rounded-xl bg-neutral-50 p-6 text-neutral-600">Belum ada kunjungan pada periode ini.</p> : <ChartContainer config={{ visits: { label: "Kunjungan", color: "#0f766e" } }} className="mt-5 h-56 w-full">
               <BarChart data={activity.map((a) => ({ tanggal: a.date.slice(5), visits: a.visits }))}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="tanggal" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
@@ -424,7 +424,7 @@ export function Dashboard() {
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Bar dataKey="visits" fill="#0f766e" radius={[6, 6, 0, 0]} />
               </BarChart>
-            </ChartContainer>
+            </ChartContainer>}
           </section>
         ) : null}
         {view === "antrean" ? (
@@ -642,7 +642,7 @@ export function Dashboard() {
         {view === "kasir" ? (
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl font-bold">Kasir & QRIS</h2>
-            <p className="mt-1 text-sm text-neutral-600">Tagihan dari kunjungan selesai: jasa dokter + obat. Generate QRIS, lalu simulate bayar.</p>
+            <p className="mt-1 text-sm text-neutral-600">Tagihan dari kunjungan selesai: jasa dokter + obat. Buat QRIS, lalu simulate bayar.</p>
             {revenue ? <p className="mt-3 font-bold text-teal-700">Pendapatan terbayar: Rp{revenue.totalRevenue.toLocaleString("id-ID")} · {revenue.paidCount} lunas · {revenue.unpaidCount} belum</p> : null}
             {loadingList ? <div className="mt-4 grid gap-2"><div className="h-16 animate-pulse rounded-xl bg-neutral-200" /><div className="h-16 animate-pulse rounded-xl bg-neutral-200" /></div> : (
             <div className="mt-5 grid gap-3 md:grid-cols-2">
@@ -656,8 +656,8 @@ export function Dashboard() {
                   {inv.qris && inv.status !== "paid" ? <div className="mt-3 flex justify-center rounded-xl bg-white p-3"><QRCodeSVG value={inv.qris} size={180} /></div> : null}
                   {inv.status !== "paid" ? (
                     <div className="mt-3 flex gap-2">
-                      <Button type="button" variant="outline" onClick={async () => { await fetch(`${API}/api/billing/${inv.id}/qris`, { method: "POST", headers: authHeaders() }); loadBilling(); }}>Generate QRIS</Button>
-                      <Button type="button" className="bg-teal-700 font-bold text-white hover:bg-teal-800" onClick={async () => { await fetch(`${API}/api/billing/${inv.id}/pay`, { method: "POST", headers: authHeaders() }); loadBilling(); toast("Pembayaran diterima", { type: "success" }); }}>Simulate bayar</Button>
+                      <Button type="button" variant="outline" onClick={async () => { await fetch(`${API}/api/billing/${inv.id}/qris`, { method: "POST", headers: authHeaders() }); loadBilling(); }}>Buat QRIS</Button>
+                      <Button type="button" className="bg-teal-700 font-bold text-white hover:bg-teal-800" onClick={async () => { await fetch(`${API}/api/billing/${inv.id}/pay`, { method: "POST", headers: authHeaders() }); loadBilling(); toast("Pembayaran diterima", { type: "success" }); }}>Simulasi bayar</Button>
                     </div>
                   ) : null}
                 </div>
@@ -724,7 +724,7 @@ export function Dashboard() {
         ) : null}
         {view === "jadwal" ? (
           <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {poli.map((p) => (
+            {poli.length === 0 ? <p className="rounded-2xl border border-neutral-200 bg-white p-6 text-neutral-600">Jadwal poli belum tersedia. Admin dapat menambahkannya.</p> : poli.map((p) => (
               <div key={p.id} className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
                 <p className="font-display text-xl font-bold">{p.name}</p>
                 <p className="mt-1 text-sm text-neutral-500">{p.doctor}</p>
@@ -737,7 +737,7 @@ export function Dashboard() {
           <section className="mt-8 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
             <Table className="w-full text-left text-sm">
               <TableHeader><TableRow><TableHead>Obat</TableHead><TableHead>Stok</TableHead><TableHead>Minimum</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
-              <TableBody>{stock.map((m) => (
+              <TableBody>{stock.length === 0 ? <TableRow><TableCell>Stok obat belum tersedia.</TableCell></TableRow> : stock.map((m) => (
                 <TableRow>
                   <TableCell>{m.name}</TableCell>
                   <TableCell>{m.stock} {m.unit}</TableCell>
