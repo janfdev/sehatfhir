@@ -413,7 +413,6 @@ app.patch("/api/poli/:id", async (c) => {
 
 // Billing + QRIS simulation. Invoices derive from finished encounters:
 // doctor fee + medicine. Pharmacist/cashier generates QRIS, simulate pay.
-interface Invoice { id: string; patient: string; queue: string; doctorFee: number; medicineFee: number; total: number; status: "unpaid" | "paid"; qris?: string; paidAt?: string }
 const invoices = new Map<string, Invoice>();
 async function buildInvoices(): Promise<Invoice[]> {
   const encounters = await repo.search("Encounter", {}) as Array<{ id: string; status: string; queueNumber?: string; subject?: { display?: string } }>;
