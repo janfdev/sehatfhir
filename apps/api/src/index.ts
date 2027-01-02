@@ -32,7 +32,8 @@ app.use("/api/*", async (c, next) => {
     [/^\/api\/admin/, ["admin"]],
     [/^\/api\/stock$/, ["admin", "pharmacist"]],
     [/^\/api\/pharmacy/, ["admin", "doctor", "pharmacist"]],
-    [/^\/api\/reports/, ["admin", "doctor"]],
+    [/^\/api\/reports/, ["admin", "doctor", "owner"]],
+    [/^\/api\/billing/, ["admin", "pharmacist", "owner"]],
   ];
   for (const [re, roles] of roleRules) {
     if (re.test(path) && user.role !== "admin" && !roles.includes(user.role)) return c.json({ error: "Peran Anda tidak berhak mengakses ini." }, 403);
@@ -407,4 +408,41 @@ app.patch("/api/poli/:id", async (c) => {
   if (!item) return c.json({ error: "Poli tidak ditemukan." }, 404);
   Object.assign(item, body);
   return c.json({ item });
+});
+
+// Billing + QRIS simulation. Invoices derive from finished encounters:
+// doctor fee + medicine. Pharmacist/cashier generates QRIS, simulate pay.
+interface Invoice { id: string; patient: string; queue: string; doctorFee: number; medicineFee: number; total: number; status: "unpaid" | "paid"; qris?: string; paidAt?: string }
+const invoices = new Map<string, Invoice>();
+async function buildInvoices(): Promise<Invoice[]> {
+  const encounters = await repo.search("Encounter", {}) as Array<{ id: string; status: string; queueNumber?: string; subject?: { display?: string } }>;
+  for (const e of encounters.filter((x) => x.status === "finished")) {
+    if (!invoices.has(e.id)) {
+      const doctorFee = 150000;
+      const medicineFee = 45000 + (e.queueNumber ? parseInt(e.queueNumber.replace(/\D/g, ""), 10) % 5 : 0) * 10000;
+      invoices.set(e.id, { id: `INV-${e.id}`, patient: e.subject?.display ?? "-", queue: e.queueNumber ?? "-", doctorFee, medicineFee, total: doctorFee + medicineFee, status: "unpaid" });
+    }
+  }
+  return [...invoices.values()];
+}
+app.get("/api/billing", async (c) => c.json({ invoices: await buildInvoices() }));
+app.post("/api/billing/:id/qris", async (c) => {
+  await buildInvoices();
+  const inv = [...invoices.values()].find((i) => i.id === c.req.param("id"));
+  if (!inv) return c.json({ error: "Tagihan tidak ditemukan." }, 404);
+  inv.qris = `00020101021226670018ID.CO.QRIS.WWW0118936009153123456789020303UMI520454115303360540${inv.total}5802ID5911SEHATFHIR6007CIREBON61054511162070703A016304ABCD`;
+  return c.json({ invoice: inv });
+});
+app.post("/api/billing/:id/pay", async (c) => {
+  await buildInvoices();
+  const inv = [...invoices.values()].find((i) => i.id === c.req.param("id"));
+  if (!inv) return c.json({ error: "Tagihan tidak ditemukan." }, 404);
+  inv.status = "paid";
+  inv.paidAt = new Date().toISOString();
+  return c.json({ invoice: inv });
+});
+app.get("/api/reports/revenue", async (c) => {
+  const list = await buildInvoices();
+  const paid = list.filter((i) => i.status === "paid");
+  return c.json({ totalRevenue: paid.reduce((a, i) => a + i.total, 0), paidCount: paid.length, unpaidCount: list.length - paid.length, invoices: list });
 });

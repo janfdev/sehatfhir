@@ -26,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./components/ui/table";
 import { Calendar } from "./components/ui/calendar";
 import { DataTable } from "./components/data-table";
+import { QRCodeSVG } from "qrcode.react";
 import { Popover, PopoverContent, PopoverTrigger } from "./components/ui/popover";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
@@ -136,7 +137,7 @@ function VisitChart() {
 }
 
 const NAV = [
-  { view: "hari-ini", label: "Dashboard", roles: ["admin", "doctor", "nurse", "pharmacist"] },
+  { view: "hari-ini", label: "Dashboard", roles: ["admin", "owner", "it", "doctor", "nurse", "pharmacist"] },
   { view: "antrean", label: "Antrean", roles: ["admin", "doctor", "nurse"] },
   { view: "pasien", label: "Pasien", roles: ["admin", "doctor", "nurse"] },
   { view: "ruang-periksa", label: "Ruang periksa", roles: ["admin", "doctor"] },
@@ -144,13 +145,14 @@ const NAV = [
   { view: "jadwal", label: "Jadwal poli", roles: ["admin", "doctor", "nurse"] },
   { view: "stok", label: "Stok obat", roles: ["admin", "pharmacist"] },
   { view: "layar", label: "Layar panggilan", roles: ["admin", "doctor", "nurse", "pharmacist"] },
-  { view: "laporan", label: "Laporan", roles: ["admin", "doctor"] },
-  { view: "dokter", label: "Dokter & pengguna", roles: ["admin"] },
+  { view: "kasir", label: "Kasir & QRIS", roles: ["admin", "pharmacist", "owner"] },
+  { view: "laporan", label: "Laporan", roles: ["admin", "doctor", "owner"] },
+  { view: "dokter", label: "Dokter & pengguna", roles: ["admin", "it"] },
   { view: "waiting-list", label: "Daftar tunggu demo", roles: ["admin"] },
-  { view: "pengaturan", label: "Pengaturan", roles: ["admin", "doctor", "nurse", "pharmacist"] },
+  { view: "pengaturan", label: "Pengaturan", roles: ["admin", "owner", "it", "doctor", "nurse", "pharmacist"] },
 ] as const;
 type View = (typeof NAV)[number]["view"];
-const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, Healthcare, Community, Pause];
+const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, BadgeCheck, Healthcare, Community, Pause];
 
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -164,6 +166,7 @@ export function Dashboard() {
   const [report, setReport] = useState<{totalVisits:number;byStatus:Record<string,number>;topDiagnoses:Array<{name:string;count:number}>}|null>(null);
   useEffect(() => {
     if (view === "dokter") loadStaff();
+    if (view === "kasir" || view === "laporan") loadBilling();
     if (view === "waiting-list") { setLoadingList(true); fetch(`${API}/api/waitlist`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setWaitlistRows(d.entries ?? [])).catch(() => {}).finally(() => setLoadingList(false)); }
   }, [view]);
   useEffect(() => {
@@ -179,6 +182,9 @@ export function Dashboard() {
   const [staffForm, setStaffForm] = useState({ name: "", email: "", role: "doctor", password: "" });
   const loadStaff = () => { setLoadingList(true); return fetch(`${API}/api/users`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStaff(d.users ?? [])).catch(() => {}).finally(() => setLoadingList(false)); };
   const [loadingList, setLoadingList] = useState(false);
+  const [invoices, setInvoices] = useState<Array<{id:string;patient:string;queue:string;doctorFee:number;medicineFee:number;total:number;status:string;qris?:string}>>([]);
+  const [revenue, setRevenue] = useState<{totalRevenue:number;paidCount:number;unpaidCount:number}|null>(null);
+  const loadBilling = () => { setLoadingList(true); fetch(`${API}/api/billing`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setInvoices(d.invoices ?? [])).catch(() => {}).finally(() => setLoadingList(false)); fetch(`${API}/api/reports/revenue`, { headers: authHeaders() }).then((r) => r.json()).then(setRevenue).catch(() => {}); };
   const [waitlistRows, setWaitlistRows] = useState<Array<{name:string;clinic:string;email:string}>>([]);
   const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
     try { return JSON.parse(localStorage.getItem("sehatfhir-user") ?? "null"); } catch { return null; }
@@ -625,6 +631,34 @@ export function Dashboard() {
         </section>
 
         </>) : null}
+        
+        {view === "kasir" ? (
+          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="font-display text-2xl font-bold">Kasir & QRIS</h2>
+            <p className="mt-1 text-sm text-neutral-600">Tagihan dari kunjungan selesai: jasa dokter + obat. Generate QRIS, lalu simulate bayar.</p>
+            {revenue ? <p className="mt-3 font-bold text-teal-700">Pendapatan terbayar: Rp{revenue.totalRevenue.toLocaleString("id-ID")} · {revenue.paidCount} lunas · {revenue.unpaidCount} belum</p> : null}
+            {loadingList ? <div className="mt-4 grid gap-2"><div className="h-16 animate-pulse rounded-xl bg-neutral-200" /><div className="h-16 animate-pulse rounded-xl bg-neutral-200" /></div> : (
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
+              {invoices.map((inv) => (
+                <div key={inv.id} className="rounded-2xl border border-neutral-200 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div><p className="font-bold">{inv.patient}</p><p className="text-sm text-neutral-600">{inv.queue} · Jasa dokter Rp{inv.doctorFee.toLocaleString("id-ID")} · Obat Rp{inv.medicineFee.toLocaleString("id-ID")}</p></div>
+                    <span className={inv.status === "paid" ? "rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700"}>{inv.status === "paid" ? "Lunas" : "Belum bayar"}</span>
+                  </div>
+                  <p className="mt-2 text-xl font-bold">Rp{inv.total.toLocaleString("id-ID")}</p>
+                  {inv.qris && inv.status !== "paid" ? <div className="mt-3 flex justify-center rounded-xl bg-white p-3"><QRCodeSVG value={inv.qris} size={180} /></div> : null}
+                  {inv.status !== "paid" ? (
+                    <div className="mt-3 flex gap-2">
+                      <Button type="button" variant="outline" onClick={async () => { await fetch(`${API}/api/billing/${inv.id}/qris`, { method: "POST", headers: authHeaders() }); loadBilling(); }}>Generate QRIS</Button>
+                      <Button type="button" className="bg-teal-700 font-bold text-white hover:bg-teal-800" onClick={async () => { await fetch(`${API}/api/billing/${inv.id}/pay`, { method: "POST", headers: authHeaders() }); loadBilling(); toast("Pembayaran diterima", { type: "success" }); }}>Simulate bayar</Button>
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>)}
+          </section>
+        ) : null}
+
         {view === "laporan" ? (
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl font-bold">Ringkasan operasional</h2>
@@ -734,7 +768,7 @@ export function Dashboard() {
               <h3 className="font-display text-lg font-bold sm:col-span-2">Tambah dokter / pengguna</h3>
               <Input required placeholder="Nama, mis. dr. Fauzan" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
               <Input required type="email" placeholder="Email" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
-              <Select value={staffForm.role} onValueChange={(v) => setStaffForm({ ...staffForm, role: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="doctor">Dokter</SelectItem><SelectItem value="nurse">Perawat</SelectItem><SelectItem value="pharmacist">Apoteker</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent></Select>
+              <Select value={staffForm.role} onValueChange={(v) => setStaffForm({ ...staffForm, role: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="doctor">Dokter</SelectItem><SelectItem value="nurse">Perawat</SelectItem><SelectItem value="pharmacist">Apoteker</SelectItem><SelectItem value="admin">Admin</SelectItem><SelectItem value="owner">Owner</SelectItem><SelectItem value="it">Tim IT</SelectItem></SelectContent></Select>
               <Input required type="password" placeholder="Kata sandi" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="rounded-lg border border-neutral-300 px-3 py-2" />
               <Button type="submit" className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800 sm:col-span-2"><Plus className="h-4 w-4" /> Tambah</Button>
             </form>

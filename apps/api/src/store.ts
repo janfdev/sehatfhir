@@ -44,6 +44,8 @@ const seedUsers: Array<[string, string, string, Role, string]> = [
   ["dr-ayu", "ayu@sehatfhir.id", "dr. Ayu Lestari", "doctor", "dokter123"],
   ["sari", "sari@sehatfhir.id", "Sari Perawat", "nurse", "perawat123"],
   ["bimo", "bimo@sehatfhir.id", "Bimo Apoteker", "pharmacist", "apotek123"],
+  ["owner", "owner@sehatfhir.id", "Pemilik Klinik", "owner", "owner123"],
+  ["it", "it@sehatfhir.id", "Tim IT", "it", "it12345"],
 ];
 
 export async function initStore(): Promise<void> {

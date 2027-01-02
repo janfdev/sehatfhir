@@ -11,6 +11,7 @@
     "iconoir-react": "^7.12.2",
     "lucide-react": "^1.91.0",
     "motion": "^15.1.0",
+    "qrcode.react": "^4.2.0",
     "radix-ui": "^1.10.1",
     "react": "^19.1.0",
     "react-day-picker": "^10.0.3",

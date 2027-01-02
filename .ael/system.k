@@ -651,3 +651,9 @@ ael.Requirement("auto_load_skeleton_crud") {
     title = "Auto load, skeleton, full admin CRUD"
     statement = "Lists auto-load with skeletons (no manual load buttons); admin can CRUD users, patients, stock, and poli; API root redirects to Scalar docs; seed covers waitlist too."
 }
+
+ael.Requirement("hospital_roles_billing_qris") {
+    title = "Owner IT roles, billing, QRIS simulation"
+    statement = "Roles include owner (revenue/reports) and IT (user management); finished visits create invoices (doctor fee + medicine); pharmacist generates QRIS and simulates payment; revenue report shows paid totals."
+    rationale = "Owner agreed 2027-01-02 to raise SehatFHIR to a hospital support system with owner, IT, pharmacist/cashier QRIS."
+}

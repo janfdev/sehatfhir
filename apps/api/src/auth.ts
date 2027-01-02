@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-export const roleSchema = z.enum(["admin", "doctor", "nurse", "pharmacist"]);
+export const roleSchema = z.enum(["admin", "owner", "it", "doctor", "nurse", "pharmacist"]);
 export type Role = z.infer<typeof roleSchema>;
 export interface SessionUser { id: string; email: string; name: string; role: Role }
 
