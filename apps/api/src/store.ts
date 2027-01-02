@@ -101,3 +101,29 @@ export async function deleteUser(id: string): Promise<void> {
   if (db) await db.delete(users).where(eq(users.id, id));
   else { const i = memoryUsers.findIndex((x) => x.id === id); if (i >= 0) memoryUsers.splice(i, 1); }
 }
+
+import { invoices as invoicesTable, payments as paymentsTable } from "@sehatfhir/db";
+import type { Invoice } from "./billing";
+
+const memoryInvoices = new Map<string, Invoice>();
+export async function saveInvoice(inv: Invoice): Promise<void> {
+  memoryInvoices.set(inv.id, inv);
+  if (!db) return;
+  await db.insert(invoicesTable).values({
+    id: inv.id, encounterId: inv.id.replace("INV-", ""), doctorFee: inv.doctorFee,
+    medicineFee: inv.medicineFee, total: inv.total, status: inv.status,
+    qrisPayload: inv.qris ?? null, paidAt: inv.paidAt ? new Date(inv.paidAt) : null,
+  }).onConflictDoUpdate({ target: invoicesTable.id, set: { status: inv.status, qrisPayload: inv.qris ?? null, paidAt: inv.paidAt ? new Date(inv.paidAt) : null } });
+  if (inv.status === "paid") {
+    await db.insert(paymentsTable).values({ invoiceId: inv.id, method: "qris", amount: inv.total });
+  }
+}
+export async function loadInvoices(): Promise<Invoice[]> {
+  if (!db) return [...memoryInvoices.values()];
+  const rows = await db.select().from(invoicesTable);
+  return rows.map((r) => ({
+    id: r.id, patient: "-", queue: "-", doctorFee: r.doctorFee, medicineFee: r.medicineFee,
+    total: r.total, status: r.status as "paid" | "unpaid", qris: r.qrisPayload ?? undefined,
+    paidAt: r.paidAt?.toISOString(),
+  }));
+}

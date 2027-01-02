@@ -22,3 +22,9 @@ hanya bila semua PASS.
 - [x] T11 Dashboard owner: pendapatan chart 7/30 hari, kunjungan per poli, dokter tersibuk
 - [x] T12 Landing representasi 6 role + QRIS untuk show client
 - [x] T13 Verifikasi live semua role, screenshot README diperbarui
+
+## Open source
+
+- [x] T14 Invoice persisten PostgreSQL + payments
+- [x] T15 docker-compose sekali jalan (db + api + web), .env.example, LICENSE MIT
+- [ ] T16 Konfigurasi branding/biaya via env, CONTRIBUTING, template issue/PR

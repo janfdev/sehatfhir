@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sehatfhir
+      POSTGRES_PASSWORD: sehatfhir
+      POSTGRES_DB: sehatfhir
+    volumes:
+      - sehatfhir-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sehatfhir"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgres://sehatfhir:sehatfhir@db:5432/sehatfhir
+      SESSION_SECRET: ${SESSION_SECRET:-ganti-secret-ini-di-produksi}
+      PORT: "3001"
+    ports:
+      - "3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3001}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+volumes:
+  sehatfhir-db:

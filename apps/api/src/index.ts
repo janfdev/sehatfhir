@@ -13,7 +13,7 @@ import {
   searchPatients,
 } from "./fhir-service";
 import { fhirJson } from "./respond";
-import { addWaitlist, createUser, deleteUser, findUser, listUsers, listWaitlist, repo, storageMode, updateUser } from "./store";
+import { addWaitlist, createUser, deleteUser, findUser, listUsers, listWaitlist, loadInvoices, repo, saveInvoice, storageMode, updateUser } from "./store";
 import { loginSchema, pharmacyPatchSchema, queuePatchSchema, registerSchema, hashPassword, signToken, verifyPassword, verifyToken, waitlistSchema, type SessionUser } from "./auth";
 
 export const app = new Hono();
@@ -423,6 +423,10 @@ async function buildInvoices(): Promise<Invoice[]> {
       invoices.set(e.id, buildInvoice({ id: e.id, queueNumber: e.queueNumber, patient: e.subject?.display ?? "-" }));
     }
   }
+  for (const saved of await loadInvoices()) {
+    const cur = invoices.get(saved.id.replace("INV-", ""));
+    if (cur && saved.status === "paid") { cur.status = "paid"; cur.paidAt = saved.paidAt; cur.qris = saved.qris; }
+  }
   return [...invoices.values()];
 }
 app.get("/api/billing", async (c) => c.json({ invoices: await buildInvoices() }));
@@ -430,7 +434,7 @@ app.post("/api/billing/:id/qris", async (c) => {
   await buildInvoices();
   const inv = [...invoices.values()].find((i) => i.id === c.req.param("id"));
   if (!inv) return c.json({ error: "Tagihan tidak ditemukan." }, 404);
-  inv.qris = qrisPayload(inv.total);
+  inv.qris = qrisPayload(inv.total); await saveInvoice(inv);
   return c.json({ invoice: inv });
 });
 app.post("/api/billing/:id/pay", async (c) => {
@@ -438,7 +442,7 @@ app.post("/api/billing/:id/pay", async (c) => {
   const inv = [...invoices.values()].find((i) => i.id === c.req.param("id"));
   if (!inv) return c.json({ error: "Tagihan tidak ditemukan." }, 404);
   inv.status = "paid";
-  inv.paidAt = new Date().toISOString();
+  inv.paidAt = new Date().toISOString(); await saveInvoice(inv);
   return c.json({ invoice: inv });
 });
 app.get("/api/reports/revenue", async (c) => {
