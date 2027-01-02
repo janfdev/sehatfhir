@@ -1,0 +1,24 @@
+# SehatFHIR — Tickets Sistem Penunjang Rumah Sakit
+
+Metode: setiap ticket dikerjakan TDD (test merah → implementasi → test hijau),
+lalu typecheck + build + `ael check`, push, verifikasi live. Ticket selesai
+hanya bila semua PASS.
+
+## Selesai
+
+- [x] T01 Role owner + IT, permission per menu dan server
+- [x] T02 Tagihan dari kunjungan selesai, generate QRIS, simulate bayar
+- [x] T03 Laporan pendapatan owner
+- [x] T04 Skema DB operasional: invoices, invoice_items, payments, medicine_stock, poli_schedules
+- [x] T05 Chart aktivitas 7/30 hari dengan shadcn chart
+
+## Berikutnya
+
+- [x] T06 Modul billing TDD (23 test) — invoice persisten PostgreSQL menyusul di ticket yang sama ke PostgreSQL (bukan in-memory), test TDD
+- [ ] T07 Stok obat persisten + harga, CRUD admin/apoteker, test TDD
+- [ ] T08 Jadwal poli persisten, CRUD admin, test TDD
+- [ ] T09 Tagihan itemized dari resep asli (harga obat dari stok), test TDD
+- [ ] T10 Audit log per user (actor + role asli), halaman IT, test TDD
+- [ ] T11 Dashboard owner: pendapatan chart 7/30 hari, kunjungan per poli, dokter tersibuk
+- [ ] T12 Landing representasi 6 role + QRIS untuk show client
+- [ ] T13 Verifikasi live semua role, screenshot README diperbarui

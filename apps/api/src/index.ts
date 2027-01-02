@@ -1,3 +1,4 @@
+import { buildInvoice, qrisPayload, revenueSummary, type Invoice } from "./billing";
 import { Hono } from "hono";
 import { Scalar } from "@scalar/hono-api-reference";
 import { openApiSpec } from "./openapi";
@@ -418,9 +419,7 @@ async function buildInvoices(): Promise<Invoice[]> {
   const encounters = await repo.search("Encounter", {}) as Array<{ id: string; status: string; queueNumber?: string; subject?: { display?: string } }>;
   for (const e of encounters.filter((x) => x.status === "finished")) {
     if (!invoices.has(e.id)) {
-      const doctorFee = 150000;
-      const medicineFee = 45000 + (e.queueNumber ? parseInt(e.queueNumber.replace(/\D/g, ""), 10) % 5 : 0) * 10000;
-      invoices.set(e.id, { id: `INV-${e.id}`, patient: e.subject?.display ?? "-", queue: e.queueNumber ?? "-", doctorFee, medicineFee, total: doctorFee + medicineFee, status: "unpaid" });
+      invoices.set(e.id, buildInvoice({ id: e.id, queueNumber: e.queueNumber, patient: e.subject?.display ?? "-" }));
     }
   }
   return [...invoices.values()];
@@ -430,7 +429,7 @@ app.post("/api/billing/:id/qris", async (c) => {
   await buildInvoices();
   const inv = [...invoices.values()].find((i) => i.id === c.req.param("id"));
   if (!inv) return c.json({ error: "Tagihan tidak ditemukan." }, 404);
-  inv.qris = `00020101021226670018ID.CO.QRIS.WWW0118936009153123456789020303UMI520454115303360540${inv.total}5802ID5911SEHATFHIR6007CIREBON61054511162070703A016304ABCD`;
+  inv.qris = qrisPayload(inv.total);
   return c.json({ invoice: inv });
 });
 app.post("/api/billing/:id/pay", async (c) => {
@@ -443,6 +442,5 @@ app.post("/api/billing/:id/pay", async (c) => {
 });
 app.get("/api/reports/revenue", async (c) => {
   const list = await buildInvoices();
-  const paid = list.filter((i) => i.status === "paid");
-  return c.json({ totalRevenue: paid.reduce((a, i) => a + i.total, 0), paidCount: paid.length, unpaidCount: list.length - paid.length, invoices: list });
+  return c.json({ ...revenueSummary(list), invoices: list });
 });
