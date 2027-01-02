@@ -630,3 +630,8 @@ ael.Decision("contrast_layout_audit") {
         neutral_400_tiny_text = "Measured 2.52:1 on white, below readable contrast."
     }
 }
+
+ael.Requirement("admin_full_crud") {
+    title = "Admin full CRUD and user data table"
+    statement = "Admin sees every menu and passes every role rule; user management uses the Hairline data table with search, inline edit, and delete; patient cards stay readable."
+}

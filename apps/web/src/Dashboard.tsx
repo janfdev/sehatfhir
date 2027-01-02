@@ -21,6 +21,7 @@ import { Label } from "./components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./components/ui/table";
 import { Calendar } from "./components/ui/calendar";
+import { DataTable } from "./components/data-table";
 import { Popover, PopoverContent, PopoverTrigger } from "./components/ui/popover";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
@@ -343,7 +344,7 @@ export function Dashboard() {
     <div className="min-h-dvh overflow-x-hidden bg-neutral-50 text-neutral-900">
       <Toaster position="bottom-right" />
       <AppShell
-        nav={NAV.filter((n) => (n.roles as readonly string[]).includes(user.role)).map((n) => ({
+        nav={NAV.filter((n) => user?.role === "admin" || (n.roles as readonly string[]).includes(user?.role ?? "")).map((n) => ({
           id: n.view, label: n.label,
           icon: (() => { const Icon = NAV_ICONS[NAV.indexOf(n)]; return <Icon className="h-5 w-5" />; })(),
           meta: n.view === "antrean" ? waiting : undefined,
@@ -603,7 +604,7 @@ export function Dashboard() {
         {view === "pasien" ? (<>
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">Daftar pasien</h2><Button type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white">+ Registrasi pasien</Button></div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.map((pt) => (<Button key={pt.id} type="button" onClick={() => setSelectedId(pt.id ?? "")} className={`rounded-2xl border p-4 text-left ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></Button>))}</div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.map((pt) => (<Button key={pt.id} type="button" variant="ghost" onClick={() => setSelectedId(pt.id ?? "")} className={`h-auto justify-start rounded-2xl border p-4 text-left text-neutral-900 hover:bg-teal-50 ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200 bg-white"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></Button>))}</div>
         </section>
         <section aria-label="Riwayat pasien" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="font-display text-2xl font-bold">Riwayat {selected ? patientName(selected) : "pasien"}</h2>
@@ -712,18 +713,13 @@ export function Dashboard() {
         {view === "dokter" ? (
           <section className="mt-8">
             <Button type="button" onClick={loadStaff} className="rounded-lg bg-neutral-100 px-4 py-2 font-bold">Muat daftar</Button>
-            <div className="mt-4 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
-              <Table className="w-full text-left text-sm">
-                <TableHeader><TableRow><TableHead>Nama</TableHead><TableHead>Email</TableHead><TableHead>Peran</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader>
-                <TableBody>{staff.map((u) => (
-                  <TableRow>
-                    <TableCell>{u.name}</TableCell><TableCell>{u.email}</TableCell><TableCell>{u.role}</TableCell>
-                    <TableCell>
-                      <Button type="button" className="font-bold text-teal-700" onClick={async () => { const name = prompt("Nama baru", u.name); if (!name) return; await fetch(`${API}/api/users/${u.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ name }) }); loadStaff(); }}>Ubah</Button>
-                      <Button type="button" className="font-bold text-red-600" onClick={async () => { if (!confirm(`Hapus ${u.name}?`)) return; await fetch(`${API}/api/users/${u.id}`, { method: "DELETE", headers: authHeaders() }); loadStaff(); }}>Hapus</Button>
-                    </TableCell>
-                  </TableRow>))}</TableBody>
-              </Table>
+            <div className="mt-4 rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm">
+              <DataTable rows={staff} noun={["pengguna", "pengguna"]} searchPlaceholder="Cari nama atau email" columns={[
+                { key: "name", header: "Nama", searchable: true, editable: true, card: "title" },
+                { key: "email", header: "Email", searchable: true, editable: true, card: "subtitle" },
+                { key: "role", header: "Peran", searchable: true },
+                { key: "aksi", header: "Aksi", cell: (u) => (<span><Button type="button" variant="ghost" className="font-bold text-red-600" onClick={async () => { if (!confirm(`Hapus ${u.name}?`)) return; await fetch(`${API}/api/users/${u.id}`, { method: "DELETE", headers: authHeaders() }); loadStaff(); }}>Hapus</Button></span>) },
+              ]} onEdit={async (u, key, value) => { const r = await fetch(`${API}/api/users/${u.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ [key]: value }) }); if (!r.ok) throw new Error("gagal"); loadStaff(); }} />
             </div>
             <form className="mt-6 grid gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const r = await fetch(`${API}/api/users`, { method: "POST", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify(staffForm) }); if (r.ok) { setStaffForm({ name: "", email: "", role: "doctor", password: "" }); loadStaff(); toast("Pengguna ditambahkan", { type: "success" }); } else toast("Gagal menambahkan pengguna", { type: "error" }); }}>
               <h3 className="font-display text-lg font-bold sm:col-span-2">Tambah dokter / pengguna</h3>

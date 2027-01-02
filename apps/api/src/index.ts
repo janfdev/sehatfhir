@@ -33,7 +33,7 @@ app.use("/api/*", async (c, next) => {
     [/^\/api\/reports/, ["admin", "doctor"]],
   ];
   for (const [re, roles] of roleRules) {
-    if (re.test(path) && !roles.includes(user.role)) return c.json({ error: "Peran Anda tidak berhak mengakses ini." }, 403);
+    if (re.test(path) && user.role !== "admin" && !roles.includes(user.role)) return c.json({ error: "Peran Anda tidak berhak mengakses ini." }, 403);
   }
   return next();
 });
@@ -367,4 +367,22 @@ app.post("/api/admin/seed", async (c) => {
     }
   }
   return c.json({ status: "seed selesai", patientsCreated: created, totalSeedPatients: names.length });
+});
+
+// Admin patient CRUD
+app.patch("/api/patients/:id", async (c) => {
+  const user = c.get("user" as never) as { role: string } | undefined;
+  const body = await c.req.json().catch(() => ({})) as { name?: string };
+  const patient = await repo.getById("Patient", c.req.param("id")) as { name?: Array<{ given?: string[]; family?: string }> } | null;
+  if (!patient) return c.json({ error: "Pasien tidak ditemukan." }, 404);
+  if (body.name) { const parts = body.name.trim().split(" "); patient.name = [{ given: [parts[0]], family: parts.slice(1).join(" ") }]; }
+  await repo.update(patient as never);
+  return c.json({ status: "diperbarui" });
+});
+app.delete("/api/patients/:id", async (c) => {
+  const patient = await repo.getById("Patient", c.req.param("id")) as { active?: boolean } | null;
+  if (!patient) return c.json({ error: "Pasien tidak ditemukan." }, 404);
+  patient.active = false;
+  await repo.update(patient as never);
+  return c.json({ status: "dinonaktifkan" });
 });
