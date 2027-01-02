@@ -156,7 +156,7 @@ const NAV = [
   { view: "pengaturan", label: "Pengaturan", roles: ["admin", "owner", "it", "doctor", "nurse", "pharmacist"] },
 ] as const;
 type View = (typeof NAV)[number]["view"];
-const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, BadgeCheck, Healthcare, Community, BadgeCheck, Pause];
+const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, BadgeCheck, Healthcare, Community, BadgeCheck, Notes, Pause];
 
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
