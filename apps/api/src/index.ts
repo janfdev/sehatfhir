@@ -53,23 +53,7 @@ app.get("/health/db", async (c) => {
   }
 });
 
-app.get("/", (c) =>
-  c.json({
-    name: "SehatFHIR API",
-    fhir: "R4",
-    endpoints: [
-      "POST /api/fhir/Patient",
-      "GET /api/fhir/Patient?name=&identifier=",
-      "GET /api/fhir/Patient/:id",
-      "POST /api/fhir/Encounter",
-      "POST /api/fhir/Observation",
-      "POST /api/fhir/Condition",
-      "POST /api/fhir/MedicationRequest",
-      "POST /api/fhir/Composition",
-      "GET /api/fhir/:type?patient=<id>",
-    ],
-  }),
-);
+app.get("/", (c) => c.redirect("/docs"));
 
 app.post("/api/fhir/Patient", async (c) => {
   const input: unknown = await c.req.json().catch(() => null);
@@ -370,6 +354,11 @@ app.post("/api/admin/seed", async (c) => {
       await repo.create({ resourceType: "Composition", id: compId, status: "final", type: { coding: [{ system: "http://loinc.org", code: "11506-3", display: "Progress note" }], text: "Catatan SOAP" }, subject: { reference: `Patient/${id}` }, encounter: { reference: `Encounter/${encId}` }, date: when, author: [{ display: "dr. Ayu Lestari" }], title: `Catatan kunjungan ${given} ${family}`, section: [{ title: "Keluhan", text: { status: "generated", div: `<div xmlns="http://www.w3.org/1999/xhtml">${complaint}</div>` } }, { title: "Rencana", text: { status: "generated", div: `<div xmlns="http://www.w3.org/1999/xhtml">Obat sesuai resep, kontrol bila keluhan berlanjut.</div>` } }] });
     }
   }
+  for (const w of [
+    { name: "dr. Maya Kusuma", clinic: "Klinik Sehat Bersama", email: "maya@kliniksehat.id" },
+    { name: "Budi Santoso", clinic: "RS Harapan Cirebon", email: "budi@rsharapan.id" },
+    { name: "Sinta Dewi", clinic: "Klinik Ibu dan Anak", email: "sinta@klinikibu.id" },
+  ]) await addWaitlist(w);
   return c.json({ status: "seed selesai", patientsCreated: created, totalSeedPatients: names.length });
 });
 
@@ -389,4 +378,33 @@ app.delete("/api/patients/:id", async (c) => {
   patient.active = false;
   await repo.update(patient as never);
   return c.json({ status: "dinonaktifkan" });
+});
+
+// Admin CRUD for stock and poli (in-memory operational data)
+app.patch("/api/stock/:id", async (c) => {
+  const body = await c.req.json().catch(() => ({})) as { stock?: number };
+  const item = STOCK.find((m) => m.id === c.req.param("id"));
+  if (!item) return c.json({ error: "Obat tidak ditemukan." }, 404);
+  if (typeof body.stock === "number") item.stock = body.stock;
+  return c.json({ item });
+});
+app.post("/api/stock", async (c) => {
+  const body = await c.req.json().catch(() => ({})) as { name?: string; unit?: string; stock?: number; min?: number };
+  if (!body.name) return c.json({ error: "Nama obat wajib." }, 422);
+  const item = { id: `obat-${Date.now()}`, name: body.name, unit: body.unit ?? "tablet", stock: body.stock ?? 0, min: body.min ?? 50 };
+  STOCK.push(item);
+  return c.json({ item }, 201);
+});
+app.delete("/api/stock/:id", async (c) => {
+  const i = STOCK.findIndex((m) => m.id === c.req.param("id"));
+  if (i < 0) return c.json({ error: "Obat tidak ditemukan." }, 404);
+  STOCK.splice(i, 1);
+  return c.json({ status: "dihapus" });
+});
+app.patch("/api/poli/:id", async (c) => {
+  const body = await c.req.json().catch(() => ({})) as { doctor?: string; hours?: string; room?: string };
+  const item = POLI.find((p) => p.id === c.req.param("id"));
+  if (!item) return c.json({ error: "Poli tidak ditemukan." }, 404);
+  Object.assign(item, body);
+  return c.json({ item });
 });

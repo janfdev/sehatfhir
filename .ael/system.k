@@ -646,3 +646,8 @@ ael.Decision("scalar_api_docs") {
         redoc = "Clean but no try-it client."
     }
 }
+
+ael.Requirement("auto_load_skeleton_crud") {
+    title = "Auto load, skeleton, full admin CRUD"
+    statement = "Lists auto-load with skeletons (no manual load buttons); admin can CRUD users, patients, stock, and poli; API root redirects to Scalar docs; seed covers waitlist too."
+}

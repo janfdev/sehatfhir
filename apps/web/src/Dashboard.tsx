@@ -163,6 +163,10 @@ export function Dashboard() {
   const [stock, setStock] = useState<Array<{id:string;name:string;unit:string;stock:number;min:number}>>([]);
   const [report, setReport] = useState<{totalVisits:number;byStatus:Record<string,number>;topDiagnoses:Array<{name:string;count:number}>}|null>(null);
   useEffect(() => {
+    if (view === "dokter") loadStaff();
+    if (view === "waiting-list") { setLoadingList(true); fetch(`${API}/api/waitlist`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setWaitlistRows(d.entries ?? [])).catch(() => {}).finally(() => setLoadingList(false)); }
+  }, [view]);
+  useEffect(() => {
     fetch(`${API}/api/poli`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setPoli(d.poli ?? [])).catch(() => {});
     fetch(`${API}/api/stock`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStock(d.stock ?? [])).catch(() => {});
     fetch(`${API}/api/reports/summary`, { headers: authHeaders() }).then((r) => r.json()).then(setReport).catch(() => {});
@@ -173,7 +177,8 @@ export function Dashboard() {
   const [reportTo, setReportTo] = useState("");
   const [staff, setStaff] = useState<Array<{id:string;name:string;email:string;role:string}>>([]);
   const [staffForm, setStaffForm] = useState({ name: "", email: "", role: "doctor", password: "" });
-  const loadStaff = () => fetch(`${API}/api/users`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStaff(d.users ?? [])).catch(() => {});
+  const loadStaff = () => { setLoadingList(true); return fetch(`${API}/api/users`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStaff(d.users ?? [])).catch(() => {}).finally(() => setLoadingList(false)); };
+  const [loadingList, setLoadingList] = useState(false);
   const [waitlistRows, setWaitlistRows] = useState<Array<{name:string;clinic:string;email:string}>>([]);
   const [user, setUser] = useState<{ name: string; role: string } | null>(() => {
     try { return JSON.parse(localStorage.getItem("sehatfhir-user") ?? "null"); } catch { return null; }
@@ -716,7 +721,7 @@ export function Dashboard() {
         
         {view === "dokter" ? (
           <section className="mt-8">
-            <Button variant="outline" type="button" onClick={loadStaff} className="rounded-lg bg-neutral-100 px-4 py-2 font-bold"><Download className="h-4 w-4" /> Muat daftar</Button>
+            {loadingList ? <div className="grid gap-2" aria-label="Memuat data"><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /></div> : null}
             <div className="mt-4 rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm">
               <DataTable rows={staff} noun={["pengguna", "pengguna"]} searchPlaceholder="Cari nama atau email" columns={[
                 { key: "name", header: "Nama", searchable: true, editable: true, card: "title" },
@@ -738,11 +743,7 @@ export function Dashboard() {
         {view === "waiting-list" ? (
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl font-bold">Daftar tunggu demo</h2>
-            <Button type="button" className="mt-4 min-h-11 rounded-full bg-neutral-900 px-5 py-2.5 font-bold text-white"
-              onClick={async () => {
-                const r = await fetch(`${API}/api/waitlist`, { headers: { authorization: `Bearer ${localStorage.getItem("sehatfhir-token") ?? ""}` } });
-                const d = await r.json(); setWaitlistRows(d.entries ?? []);
-              }}><Download className="h-4 w-4" /> Muat daftar</Button>
+            {loadingList ? <div className="mt-4 grid gap-2" aria-label="Memuat data"><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /></div> : null}
             <div className="mt-4 grid gap-2">{waitlistRows.map((w) => <p key={w.email} className="rounded-xl bg-neutral-50 px-4 py-3"><b>{w.name}</b> · {w.clinic} · {w.email}</p>)}</div>
           </section>
         ) : null}
