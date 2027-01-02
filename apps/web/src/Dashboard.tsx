@@ -122,7 +122,7 @@ function VisitChart() {
               transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
               className={`w-full ${value === max ? "bg-teal-600" : "bg-teal-600"}`}
             />
-            <span className={`text-[10px] font-medium text-neutral-500 sm:text-xs ${Number(hour)%2? "hidden sm:block":""}`}>{hour}.00</span>
+            <span className={`text-[11px] font-medium text-neutral-500 sm:text-xs ${Number(hour)%2? "hidden sm:block":""}`}>{hour}.00</span>
           </div>
         ))}
       </div>
@@ -398,7 +398,7 @@ export function Dashboard() {
               {activity.map((a) => (
                 <div key={a.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${a.date}: ${a.visits} kunjungan`}>
                   <div className="w-full rounded-t-md bg-teal-600" style={{ height: `${Math.max(4, (a.visits / Math.max(1, ...activity.map((x) => x.visits))) * 100)}%` }} />
-                  <span className="text-[10px] text-neutral-400">{a.date.slice(8)}</span>
+                  <span className="text-[11px] text-neutral-600">{a.date.slice(8)}</span>
                 </div>
               ))}
             </div>

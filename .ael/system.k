@@ -620,3 +620,13 @@ ael.Requirement("connected_seed") {
     title = "Connected seed data"
     statement = "Admin seed fills every menu with connected data: patients, encounters across 30 days, observations, conditions, prescriptions, and SOAP compositions."
 }
+
+ael.Decision("contrast_layout_audit") {
+    title = "Better layout and color audit"
+    statement = "Small text meets measured contrast (neutral-600 minimum for tiny labels, teal-700 primary at 5.47:1 on white); layout keeps min-w-0, dvh, and grouped spacing."
+    rationale = "Owner request 2027-01-02: audit with better-layout and better-colors so no UI color clashes or fails contrast."
+    governs = [ref.component("web_app")]
+    rejected_alternatives = {
+        neutral_400_tiny_text = "Measured 2.52:1 on white, below readable contrast."
+    }
+}
