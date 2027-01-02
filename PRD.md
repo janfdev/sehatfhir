@@ -99,3 +99,34 @@ SOAP dari AI yang tetap melewati persetujuan dokter.
    terkelola).
 3. Persetujuan data seed pasien dummy.
 4. Konfirmasi semantik Bundle all-or-nothing sebelum Milestone 2.
+
+## 5. Status 2 Jan 2027 — sistem penunjang rumah sakit
+
+Positioning naik kelas dari mini-EMR klinik menjadi sistem penunjang rumah
+sakit dan klinik, open source, bisa di-customize lewat `.env` dan
+`docker compose up`.
+
+### Sudah dibangun
+
+- Landing show client + waiting list demo gratis
+- Dashboard 6 role: owner, admin, IT, dokter, perawat, apoteker/kasir
+- Permission role bisa di-manage admin/IT (matriks, tabel role_permissions)
+- Antrean kanban, pendaftaran, ruang periksa draf SOAP, resep/farmasi,
+  jadwal poli, stok obat, layar panggilan
+- Kasir: tagihan otomatis, generate QRIS, simulasi bayar, pendapatan owner,
+  invoice persisten PostgreSQL
+- Laporan filter tanggal, export CSV, chart aktivitas 7/30 hari shadcn
+- CRUD pengguna/pasien/stok/poli, seed terhubung, Scalar API docs
+- Skema operasional: invoices, invoice_items, payments, medicine_stock,
+  poli_schedules, role_permissions
+- TDD 29 test, AEL terverifikasi, docker-compose, LICENSE MIT, CONTRIBUTING
+
+### Belum selesai (target 3 hari)
+
+- Hari 1: audit better-layout, better-colors, unslop-dashboard, security;
+  perbaiki temuan kritis UI dan keamanan
+- Hari 2: create/edit sebagai halaman sendiri (bukan dialog saja), empty
+  state, search/filter, label form, footer kepercayaan
+- Hari 3: verifikasi semua role live, screenshot README, buka repo publik
+- AI scribe asli (Whisper + diarization) ditunda atas pilihan owner
+- SATUSEHAT nyata butuh kredensial resmi
