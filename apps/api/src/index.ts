@@ -13,7 +13,7 @@ import {
   searchPatients,
 } from "./fhir-service";
 import { fhirJson } from "./respond";
-import { addWaitlist, createUser, deleteUser, findUser, listUsers, listWaitlist, loadInvoices, repo, saveInvoice, storageMode, updateUser } from "./store";
+import { addWaitlist, createUser, deleteUser, findUser, listUsers, listWaitlist, loadInvoices, loadPermissions, savePermissions, repo, saveInvoice, storageMode, updateUser } from "./store";
 import { loginSchema, pharmacyPatchSchema, queuePatchSchema, registerSchema, hashPassword, signToken, verifyPassword, verifyToken, waitlistSchema, type SessionUser } from "./auth";
 
 export const app = new Hono();
@@ -32,6 +32,7 @@ app.use("/api/*", async (c, next) => {
     [/^\/api\/waitlist$/, ["admin"]],
     [/^\/api\/users/, ["admin", "it"]],
     [/^\/api\/audit/, ["admin", "it", "owner"]],
+    [/^\/api\/permissions/, ["admin", "it"]],
     [/^\/api\/admin/, ["admin"]],
     [/^\/api\/stock$/, ["admin", "pharmacist"]],
     [/^\/api\/pharmacy/, ["admin", "doctor", "pharmacist"]],
@@ -455,4 +456,11 @@ app.get("/api/reports/owner", async (c) => {
   const list = await buildInvoices();
   const encounters = await repo.search("Encounter", {}) as Array<{ status: string }>;
   return c.json({ ...revenueSummary(list), visits: encounters.length, lowStock: lowStock(STOCK).length });
+});
+app.get("/api/permissions", async (c) => c.json({ permissions: await loadPermissions() }));
+app.put("/api/permissions", async (c) => {
+  const body = await c.req.json().catch(() => ({})) as { permissions?: Record<string, string[]> };
+  if (!body.permissions) return c.json({ error: "permissions wajib." }, 422);
+  await savePermissions(body.permissions);
+  return c.json({ permissions: await loadPermissions() });
 });

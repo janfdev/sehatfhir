@@ -50,6 +50,8 @@ export async function ensureSchema(db: Db): Promise<void> {
   await db.execute(sql`CREATE TABLE IF NOT EXISTS medicine_stock (
     id text PRIMARY KEY, name text NOT NULL, unit text NOT NULL DEFAULT 'tablet',
     stock int NOT NULL DEFAULT 0, min_stock int NOT NULL DEFAULT 50, price int NOT NULL DEFAULT 0)`);
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS role_permissions (
+    role text PRIMARY KEY, features jsonb NOT NULL)`);
   await db.execute(sql`CREATE TABLE IF NOT EXISTS poli_schedules (
     id text PRIMARY KEY, poli text NOT NULL, doctor text NOT NULL,
     hours text NOT NULL, room text NOT NULL, quota int NOT NULL DEFAULT 30)`);

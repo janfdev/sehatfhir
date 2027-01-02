@@ -110,3 +110,7 @@ export const poliSchedules = pgTable("poli_schedules", {
   room: text("room").notNull(),
   quota: integer("quota").notNull().default(30),
 });
+export const rolePermissions = pgTable("role_permissions", {
+  role: text("role").primaryKey(),
+  features: jsonb("features").notNull(),
+});

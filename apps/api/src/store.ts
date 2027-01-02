@@ -127,3 +127,23 @@ export async function loadInvoices(): Promise<Invoice[]> {
     paidAt: r.paidAt?.toISOString(),
   }));
 }
+
+import { rolePermissions } from "@sehatfhir/db";
+import { DEFAULT_PERMISSIONS, type PermissionMap } from "./permissions";
+let memoryPermissions: PermissionMap = structuredClone(DEFAULT_PERMISSIONS);
+export async function loadPermissions(): Promise<PermissionMap> {
+  if (!db) return memoryPermissions;
+  const rows = await db.select().from(rolePermissions);
+  if (!rows.length) return structuredClone(DEFAULT_PERMISSIONS);
+  const map: PermissionMap = structuredClone(DEFAULT_PERMISSIONS);
+  for (const r of rows) map[r.role] = r.features as string[];
+  return map;
+}
+export async function savePermissions(map: PermissionMap): Promise<void> {
+  memoryPermissions = map;
+  if (!db) return;
+  for (const [role, features] of Object.entries(map)) {
+    await db.insert(rolePermissions).values({ role, features })
+      .onConflictDoUpdate({ target: rolePermissions.role, set: { features } });
+  }
+}

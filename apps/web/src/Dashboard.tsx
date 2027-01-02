@@ -151,10 +151,11 @@ const NAV = [
   { view: "laporan", label: "Laporan", roles: ["admin", "doctor", "owner"] },
   { view: "dokter", label: "Dokter & pengguna", roles: ["admin", "it"] },
   { view: "waiting-list", label: "Daftar tunggu demo", roles: ["admin"] },
+  { view: "permission", label: "Permission role", roles: ["admin", "it"] },
   { view: "pengaturan", label: "Pengaturan", roles: ["admin", "owner", "it", "doctor", "nurse", "pharmacist"] },
 ] as const;
 type View = (typeof NAV)[number]["view"];
-const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, BadgeCheck, Healthcare, Community, Pause];
+const NAV_ICONS = [Activity, CalendarCheck, Community, Healthcare, Notes, CalendarCheck, Notes, Activity, BadgeCheck, BadgeCheck, Healthcare, Community, BadgeCheck, Pause];
 
 export function Dashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -169,6 +170,7 @@ export function Dashboard() {
   useEffect(() => {
     if (view === "dokter") loadStaff();
     if (view === "kasir" || view === "laporan") loadBilling();
+    if (view === "permission") loadPermissions();
     if (view === "waiting-list") { setLoadingList(true); fetch(`${API}/api/waitlist`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setWaitlistRows(d.entries ?? [])).catch(() => {}).finally(() => setLoadingList(false)); }
   }, [view]);
   useEffect(() => {
@@ -184,6 +186,8 @@ export function Dashboard() {
   const [staffForm, setStaffForm] = useState({ name: "", email: "", role: "doctor", password: "" });
   const loadStaff = () => { setLoadingList(true); return fetch(`${API}/api/users`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStaff(d.users ?? [])).catch(() => {}).finally(() => setLoadingList(false)); };
   const [loadingList, setLoadingList] = useState(false);
+  const [permissions, setPermissions] = useState<Record<string, string[]>>({});
+  const loadPermissions = () => { setLoadingList(true); fetch(`${API}/api/permissions`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setPermissions(d.permissions ?? {})).catch(() => {}).finally(() => setLoadingList(false)); };
   const [invoices, setInvoices] = useState<Array<{id:string;patient:string;queue:string;doctorFee:number;medicineFee:number;total:number;status:string;qris?:string}>>([]);
   const [revenue, setRevenue] = useState<{totalRevenue:number;paidCount:number;unpaidCount:number}|null>(null);
   const loadBilling = () => { setLoadingList(true); fetch(`${API}/api/billing`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setInvoices(d.invoices ?? [])).catch(() => {}).finally(() => setLoadingList(false)); fetch(`${API}/api/reports/revenue`, { headers: authHeaders() }).then((r) => r.json()).then(setRevenue).catch(() => {}); };
@@ -784,6 +788,38 @@ export function Dashboard() {
             <div className="mt-4 grid gap-2">{waitlistRows.map((w) => <p key={w.email} className="rounded-xl bg-neutral-50 px-4 py-3"><b>{w.name}</b> · {w.clinic} · {w.email}</p>)}</div>
           </section>
         ) : null}
+        
+        {view === "permission" ? (
+          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="font-display text-2xl font-bold">Permission role</h2>
+            <p className="mt-1 text-sm text-neutral-600">Admin mengatur menu apa saja yang boleh diakses tiap role. Perubahan tersimpan di database.</p>
+            {loadingList ? <div className="mt-4 grid gap-2"><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /></div> : (
+            <div className="mt-5 overflow-x-auto">
+              <Table>
+                <TableHeader><TableRow><TableHead>Role</TableHead>{NAV.map((n) => <TableHead key={n.view}>{n.label}</TableHead>)}</TableRow></TableHeader>
+                <TableBody>
+                  {Object.entries(permissions).map(([role, features]) => (
+                    <TableRow key={role}>
+                      <TableCell className="font-bold capitalize">{role}</TableCell>
+                      {NAV.map((n) => (
+                        <TableCell key={n.view}>
+                          <Button type="button" variant={features.includes(n.view) ? "default" : "outline"} disabled={role === "admin"} className="min-h-9 px-2 text-xs"
+                            onClick={async () => {
+                              const next = { ...permissions, [role]: features.includes(n.view) ? features.filter((f) => f !== n.view) : [...features, n.view] };
+                              setPermissions(next);
+                              await fetch(`${API}/api/permissions`, { method: "PUT", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ permissions: next }) });
+                              toast("Permission tersimpan", { type: "success" });
+                            }}>{features.includes(n.view) ? "Boleh" : "Tidak"}</Button>
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>)}
+          </section>
+        ) : null}
+
         {view === "pengaturan" ? (
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl font-bold">Akun dan permission</h2>
