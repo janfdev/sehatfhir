@@ -271,7 +271,7 @@ function LiveDashboard() {
       </div>
       <div className="flex gap-2 border-t border-ink-900/10 px-5 py-3">
         {SCENES.map((name, i) => (
-          <Button
+          <Button variant="outline"
             key={name}
             type="button"
             aria-label={`Adegan ${name}`}
@@ -326,7 +326,7 @@ function WaitlistForm({ dark = false }: { dark?: boolean }) {
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input name="email" type="email" required placeholder="Email Anda" aria-label="Email" className={input} />
-        <Button
+        <Button variant="outline"
           type="submit"
           disabled={state === "sending"}
           className="shrink-0 rounded-full bg-coral-500 px-6 py-3 font-bold text-white hover:bg-coral-600 disabled:opacity-60"

@@ -325,14 +325,14 @@ export function Dashboard() {
           <img src="/logo-mark.svg" alt="" aria-hidden className="h-12 w-12" />
           <h1 className="mt-4 font-display text-3xl font-bold">Masuk dashboard</h1>
           <p className="mt-1 text-sm text-neutral-500">Dashboard privat untuk tim klinik dan rumah sakit.</p>
-          <label className="mt-6 block text-sm font-semibold">Email
+          <Label className="mt-6 block text-sm font-semibold">Email
             <Input required type="email" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
               className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal outline-none focus:border-teal-700" />
-          </label>
-          <label className="mt-4 block text-sm font-semibold">Kata sandi
+          </Label>
+          <Label className="mt-4 block text-sm font-semibold">Kata sandi
             <Input required type="password" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
               className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal outline-none focus:border-teal-700" />
-          </label>
+          </Label>
           <Button className="mt-6 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white hover:bg-teal-800">Masuk</Button>
           <p className="mt-4 text-xs leading-relaxed text-neutral-500">Akun contoh: ayu@sehatfhir.id / dokter123 · sari@sehatfhir.id / perawat123 · bimo@sehatfhir.id / apotek123 · admin@sehatfhir.id / admin123</p>
         </form>
@@ -391,7 +391,7 @@ export function Dashboard() {
               <h2 className="font-display text-xl font-bold">Aktivitas kunjungan</h2>
               <div className="flex gap-2">
                 {([7, 30] as const).map((d) => (
-                  <Button key={d} type="button" onClick={() => setActivityDays(d)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${activityDays === d ? "bg-teal-700 text-white" : "bg-neutral-100 text-neutral-600"}`}>{d} hari</Button>
+                  <Button variant="outline" key={d} type="button" onClick={() => setActivityDays(d)} className={`rounded-full px-3 py-1.5 text-sm font-bold ${activityDays === d ? "bg-teal-700 text-white" : "bg-neutral-100 text-neutral-600"}`}>{d} hari</Button>
                 ))}
               </div>
             </div>
@@ -434,7 +434,7 @@ export function Dashboard() {
                     <p className="mt-1 font-semibold">{patientName(patient)}</p>
                     <p className="text-sm text-neutral-500">{enc.reasonCode?.[0]?.text}</p>
                     {enc.status !== "finished" ? (
-                      <Button type="button" onClick={async (ev) => { ev.stopPropagation(); const next = NEXT[enc.status as Stage]; if (!next) return; const r = await fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) }); if (r.ok) { setEncounters((prev) => prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e))); toast(`${enc.queueNumber} → ${STAGES.find((st) => st.key === next)?.label}`, { type: "success" }); } }} className="mt-3 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800">
+                      <Button variant="outline" type="button" onClick={async (ev) => { ev.stopPropagation(); const next = NEXT[enc.status as Stage]; if (!next) return; const r = await fetch(`${API}/api/queue/${enc.id}`, { method: "PATCH", headers: { "content-type": "application/json", ...authHeaders() }, body: JSON.stringify({ status: next }) }); if (r.ok) { setEncounters((prev) => prev.map((e) => (e.id === enc.id ? { ...e, status: next } : e))); toast(`${enc.queueNumber} → ${STAGES.find((st) => st.key === next)?.label}`, { type: "success" }); } }} className="mt-3 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-bold text-white hover:bg-teal-800">
                         {STAGES.find((st) => st.key === enc.status)?.action}
                       </Button>
                     ) : null}
@@ -603,7 +603,7 @@ export function Dashboard() {
         ) : null}
         {view === "pasien" ? (<>
         <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">Daftar pasien</h2><Button type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white">+ Registrasi pasien</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold">Daftar pasien</h2><Button variant="outline" type="button" onClick={() => setRegOpen(true)} className="min-h-11 rounded-full bg-teal-700 px-5 py-2.5 font-bold text-white">+ Registrasi pasien</Button></div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{patients.map((pt) => (<Button key={pt.id} type="button" variant="ghost" onClick={() => setSelectedId(pt.id ?? "")} className={`h-auto justify-start rounded-2xl border p-4 text-left text-neutral-900 hover:bg-teal-50 ${selectedId === pt.id ? "border-teal-700 bg-teal-50" : "border-neutral-200 bg-white"}`}><span className="font-bold">{patientName(pt)}</span><span className="block text-sm text-neutral-500">{pt.identifier?.[0]?.value} · {pt.gender === "female" ? "Perempuan" : "Laki-laki"} · {age(pt.birthDate)}</span></Button>))}</div>
         </section>
         <section aria-label="Riwayat pasien" className="mt-10 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
@@ -623,8 +623,8 @@ export function Dashboard() {
             <div className="mt-5 flex flex-wrap items-end gap-3">
               <div><Label>Dari tanggal</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1 block w-full justify-start font-normal">{reportFrom || "Pilih tanggal"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={reportFrom ? new Date(reportFrom) : undefined} onSelect={(d) => setReportFrom(d ? d.toISOString().slice(0, 10) : "")} /></PopoverContent></Popover></div>
               <div><Label>Sampai tanggal</Label><Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1 block w-full justify-start font-normal">{reportTo || "Pilih tanggal"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={reportTo ? new Date(reportTo) : undefined} onSelect={(d) => setReportTo(d ? d.toISOString().slice(0, 10) : "")} /></PopoverContent></Popover></div>
-              <Button type="button" onClick={async () => { const r = await fetch(`${API}/api/reports/export?from=${reportFrom}&to=${reportTo}`, { headers: authHeaders() }); const blob = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-sehatfhir-${reportFrom || "semua"}-${reportTo || "semua"}.csv`; a.click(); URL.revokeObjectURL(a.href); }} className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800">Export CSV</Button>
-              <Button type="button" onClick={() => { const now = new Date(); setReportFrom(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`); setReportTo(now.toISOString().slice(0, 10)); }} className="rounded-lg bg-neutral-100 px-4 py-2.5 font-bold text-neutral-700">Bulan ini</Button>
+              <Button variant="outline" type="button" onClick={async () => { const r = await fetch(`${API}/api/reports/export?from=${reportFrom}&to=${reportTo}`, { headers: authHeaders() }); const blob = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-sehatfhir-${reportFrom || "semua"}-${reportTo || "semua"}.csv`; a.click(); URL.revokeObjectURL(a.href); }} className="rounded-lg bg-teal-700 px-4 py-2.5 font-bold text-white hover:bg-teal-800">Export CSV</Button>
+              <Button variant="outline" type="button" onClick={() => { const now = new Date(); setReportFrom(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`); setReportTo(now.toISOString().slice(0, 10)); }} className="rounded-lg bg-neutral-100 px-4 py-2.5 font-bold text-neutral-700">Bulan ini</Button>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <p className="rounded-xl bg-neutral-50 p-4"><span className="font-display text-3xl font-bold">{patients.length}</span><span className="block text-sm text-neutral-500">Pasien terdaftar</span></p>
@@ -640,12 +640,12 @@ export function Dashboard() {
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-neutral-500">Antrean menunggu</p>
               <p className="mt-2 font-display text-4xl font-bold">{waiting}</p>
-              <Button type="button" onClick={() => setView("antrean")} className="mt-3 text-sm font-bold text-teal-700">Buka papan antrean →</Button>
+              <Button variant="outline" type="button" onClick={() => setView("antrean")} className="mt-3 text-sm font-bold text-teal-700">Buka papan antrean →</Button>
             </div>
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-neutral-500">Pasien terdaftar</p>
               <p className="mt-2 font-display text-4xl font-bold">{patients.length}</p>
-              <Button type="button" onClick={() => setView("pasien")} className="mt-3 text-sm font-bold text-teal-700">Lihat pasien →</Button>
+              <Button variant="outline" type="button" onClick={() => setView("pasien")} className="mt-3 text-sm font-bold text-teal-700">Lihat pasien →</Button>
             </div>
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-neutral-500">Poli buka hari ini</p>
@@ -761,16 +761,16 @@ export function Dashboard() {
             <motion.form onSubmit={register} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}
               className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-3xl bg-white p-6 shadow-xl sm:inset-x-0 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
               <h2 className="font-display text-2xl font-bold">Registrasi pasien baru</h2>
-              <label className="mt-4 block text-sm font-semibold">Nama lengkap
-                <Input required value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
+              <Label className="mt-4 block text-sm font-semibold">Nama lengkap
+                <Input required value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></Label>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <label className="block text-sm font-semibold">Jenis kelamin
-                  <Select value={reg.gender} onValueChange={(v) => setReg({ ...reg, gender: v })}><SelectTrigger className="mt-1.5 w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">Laki-laki</SelectItem><SelectItem value="female">Perempuan</SelectItem></SelectContent></Select></label>
-                <label className="block text-sm font-semibold">Tanggal lahir
-                  <Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1.5 w-full justify-start font-normal">{reg.birthDate || "Pilih tanggal lahir"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" captionLayout="dropdown" selected={reg.birthDate ? new Date(reg.birthDate) : undefined} onSelect={(d) => setReg({ ...reg, birthDate: d ? d.toISOString().slice(0, 10) : "" })} /></PopoverContent></Popover></label>
+                <Label className="block text-sm font-semibold">Jenis kelamin
+                  <Select value={reg.gender} onValueChange={(v) => setReg({ ...reg, gender: v })}><SelectTrigger className="mt-1.5 w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">Laki-laki</SelectItem><SelectItem value="female">Perempuan</SelectItem></SelectContent></Select></Label>
+                <Label className="block text-sm font-semibold">Tanggal lahir
+                  <Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="mt-1.5 w-full justify-start font-normal">{reg.birthDate || "Pilih tanggal lahir"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" captionLayout="dropdown" selected={reg.birthDate ? new Date(reg.birthDate) : undefined} onSelect={(d) => setReg({ ...reg, birthDate: d ? d.toISOString().slice(0, 10) : "" })} /></PopoverContent></Popover></Label>
               </div>
-              <label className="mt-3 block text-sm font-semibold">Keluhan
-                <Input required value={reg.complaint} onChange={(e) => setReg({ ...reg, complaint: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></label>
+              <Label className="mt-3 block text-sm font-semibold">Keluhan
+                <Input required value={reg.complaint} onChange={(e) => setReg({ ...reg, complaint: e.target.value })} className="mt-1.5 w-full rounded-xl border border-neutral-300 px-4 py-3 font-normal" /></Label>
               <Button className="mt-5 min-h-11 w-full rounded-full bg-teal-700 px-6 py-3 font-bold text-white">Daftarkan & ambil antrean</Button>
             </motion.form>
           </>
