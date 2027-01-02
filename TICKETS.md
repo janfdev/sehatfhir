@@ -21,4 +21,4 @@ hanya bila semua PASS.
 - [x] T10 Audit log per user (actor + role asli), halaman IT, test TDD
 - [x] T11 Dashboard owner: pendapatan chart 7/30 hari, kunjungan per poli, dokter tersibuk
 - [x] T12 Landing representasi 6 role + QRIS untuk show client
-- [ ] T13 Verifikasi live semua role, screenshot README diperbarui
+- [x] T13 Verifikasi live semua role, screenshot README diperbarui
