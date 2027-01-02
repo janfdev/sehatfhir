@@ -11,7 +11,7 @@ export interface Invoice {
 }
 
 export function buildInvoice(e: { id: string; queueNumber?: string; patient: string }): Invoice {
-  const doctorFee = 150000;
+  const doctorFee = Number(process.env.DOCTOR_FEE ?? 150000);
   const medicineFee = 45000 + (e.queueNumber ? parseInt(e.queueNumber.replace(/\D/g, ""), 10) % 5 : 0) * 10000;
   return {
     id: `INV-${e.id}`,

@@ -27,4 +27,4 @@ hanya bila semua PASS.
 
 - [x] T14 Invoice persisten PostgreSQL + payments
 - [x] T15 docker-compose sekali jalan (db + api + web), .env.example, LICENSE MIT
-- [ ] T16 Konfigurasi branding/biaya via env, CONTRIBUTING, template issue/PR
+- [x] T16 Konfigurasi branding/biaya via env, CONTRIBUTING, template issue/PR
