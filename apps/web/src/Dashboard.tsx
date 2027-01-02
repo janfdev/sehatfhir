@@ -111,8 +111,8 @@ const HOURS = [
   ["13", 4], ["14", 8], ["15", 6], ["16", 3], ["17", 2],
 ] as const;
 
-function VisitChart({ total }: { total: number }) {
-  const max = Math.max(...HOURS.map(([, v]) => v));
+function VisitChart({ total, hours }: { total: number; hours: Array<{hour:string;visits:number}> }) {
+  const max = Math.max(1, ...hours.map((h) => h.visits));
   return (
     <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -120,7 +120,7 @@ function VisitChart({ total }: { total: number }) {
         <p className="text-sm text-neutral-600">{total} kunjungan tercatat hari ini.</p>
       </div>
       <div className="mt-6 flex h-40 items-end gap-1.5 overflow-hidden sm:gap-3">
-        {HOURS.map(([hour, value], i) => (
+        {hours.map(({ hour, visits: value }, i) => (
           <div key={hour} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
             <span className="text-xs font-bold tabular-nums">{value}</span>
             <motion.div
@@ -152,6 +152,7 @@ const NAV = [
   { view: "dokter", label: "Dokter & pengguna", roles: ["admin", "it"] },
   { view: "waiting-list", label: "Daftar tunggu demo", roles: ["admin"] },
   { view: "permission", label: "Permission role", roles: ["admin", "it"] },
+  { view: "audit", label: "Audit log", roles: ["admin", "it", "owner"] },
   { view: "pengaturan", label: "Pengaturan", roles: ["admin", "owner", "it", "doctor", "nurse", "pharmacist"] },
 ] as const;
 type View = (typeof NAV)[number]["view"];
@@ -171,9 +172,11 @@ export function Dashboard() {
     if (view === "dokter") loadStaff();
     if (view === "kasir" || view === "laporan") loadBilling();
     if (view === "permission") loadPermissions();
+    if (view === "audit") { setLoadingList(true); fetch(`${API}/api/audit`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setAuditRows(d.entries ?? [])).catch(() => {}).finally(() => setLoadingList(false)); }
     if (view === "waiting-list") { setLoadingList(true); fetch(`${API}/api/waitlist`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setWaitlistRows(d.entries ?? [])).catch(() => {}).finally(() => setLoadingList(false)); }
   }, [view]);
   useEffect(() => {
+    fetch(`${API}/api/reports/hourly`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setHourly(d.hours ?? [])).catch(() => {});
     fetch(`${API}/api/poli`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setPoli(d.poli ?? [])).catch(() => {});
     fetch(`${API}/api/stock`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStock(d.stock ?? [])).catch(() => {});
     fetch(`${API}/api/reports/summary`, { headers: authHeaders() }).then((r) => r.json()).then(setReport).catch(() => {});
@@ -186,6 +189,8 @@ export function Dashboard() {
   const [staffForm, setStaffForm] = useState({ name: "", email: "", role: "doctor", password: "" });
   const loadStaff = () => { setLoadingList(true); return fetch(`${API}/api/users`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setStaff(d.users ?? [])).catch(() => {}).finally(() => setLoadingList(false)); };
   const [loadingList, setLoadingList] = useState(false);
+  const [auditRows, setAuditRows] = useState<Array<{actor:string;role:string;action:string;resourceType:string;createdAt:string}>>([]);
+  const [hourly, setHourly] = useState<Array<{hour:string;visits:number}>>([]);
   const [patientQuery, setPatientQuery] = useState("");
   const [permissions, setPermissions] = useState<Record<string, string[]>>({});
   const loadPermissions = () => { setLoadingList(true); fetch(`${API}/api/permissions`, { headers: authHeaders() }).then((r) => r.json()).then((d) => setPermissions(d.permissions ?? {})).catch(() => {}).finally(() => setLoadingList(false)); };
@@ -403,7 +408,7 @@ export function Dashboard() {
           ))}
         </section>
 
-        <VisitChart total={encounters.length} />
+        <VisitChart total={encounters.length} hours={hourly} />
         </>) : null}
 
         
@@ -820,6 +825,16 @@ export function Dashboard() {
                 </TableBody>
               </Table>
             </div>)}
+          </section>
+        ) : null}
+
+        
+        {view === "audit" ? (
+          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="font-display text-2xl font-bold">Audit log</h2>
+            <p className="mt-1 text-sm text-neutral-600">Siapa melakukan apa, untuk tim IT dan owner.</p>
+            {loadingList ? <div className="mt-4 grid gap-2"><div className="h-10 animate-pulse rounded-lg bg-neutral-200" /></div> : auditRows.length === 0 ? <p className="mt-4 rounded-xl bg-neutral-50 p-5 text-neutral-600">Belum ada aktivitas tercatat pada sesi ini.</p> : (
+            <div className="mt-5 grid gap-2">{auditRows.map((a, i) => <p key={i} className="rounded-xl bg-neutral-50 px-4 py-3 text-sm"><b>{a.actor}</b> ({a.role}) · {a.action} · {a.resourceType} · {new Date(a.createdAt).toLocaleString("id-ID")}</p>)}</div>)}
           </section>
         ) : null}
 

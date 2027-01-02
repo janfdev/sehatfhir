@@ -468,3 +468,13 @@ app.put("/api/permissions", async (c) => {
   await savePermissions(body.permissions);
   return c.json({ permissions: await loadPermissions() });
 });
+app.get("/api/reports/hourly", async (c) => {
+  const encounters = await repo.search("Encounter", {}) as Array<{ period?: { start?: string } }>;
+  const hours = Array.from({ length: 11 }, (_, i) => ({ hour: String(7 + i).padStart(2, "0"), visits: 0 }));
+  for (const e of encounters) {
+    const h = e.period?.start ? new Date(e.period.start).getHours() : 9;
+    const slot = hours.find((x) => Number(x.hour) === h);
+    if (slot) slot.visits += 1;
+  }
+  return c.json({ hours });
+});

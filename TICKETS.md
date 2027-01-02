@@ -40,3 +40,6 @@ hanya bila semua PASS.
 - [x] T22 Audit security, perbaiki temuan
 - [x] T23 Create/edit halaman sendiri, search/filter, empty state
 - [x] T24 Verifikasi semua role, screenshot README, repo publik
+- [x] T25 Chart kunjungan per jam dari Encounter asli
+- [x] T26 Halaman audit log IT/owner
+- [ ] T27 Edit pengguna dan lindungi admin, stok/jadwal persisten penuh, screenshot README
