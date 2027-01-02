@@ -661,5 +661,6 @@ ael.Requirement("hospital_roles_billing_qris") {
 ael.Decision("hospital_schema_chart") {
     title = "Operational tables plus shadcn chart"
     statement = "Clinical data stays FHIR JSONB; operational data gets relational tables invoices, invoice_items, payments, medicine_stock, poli_schedules. Activity 7/30 day chart uses shadcn chart (Recharts)."
+    governs = [ref.component("data_layer"), ref.component("web_app")]
     rationale = "Owner approved design 2027-01-02 and asked for Hairline or shadcn chart."
 }
