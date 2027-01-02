@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="apps/web/public/logo.svg" alt="SehatFHIR" width="320" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/logo-dark.svg" />
+    <img src="apps/web/public/logo.svg" alt="SehatFHIR" width="320" />
+  </picture>
 </p>
 
 <h1 align="center">SehatFHIR</h1>
@@ -15,7 +18,7 @@
 <p align="center">
   <a href="https://sehatfhir.abyte.my.id">Website</a> ·
   <a href="https://sehatfhir.abyte.my.id/dashboard">Dashboard</a> ·
-  <a href="https://api-sehatfhir.abyte.my.id/health">API health</a>
+  <a href="https://api-sehatfhir.abyte.my.id/docs">Dokumentasi API (Scalar)</a>
 </p>
 
 ![Landing SehatFHIR](docs/ui-landing.png)
