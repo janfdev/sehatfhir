@@ -35,6 +35,24 @@ export async function ensureSchema(db: Db): Promise<void> {
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL,
     clinic text NOT NULL, email text NOT NULL UNIQUE,
     created_at timestamptz NOT NULL DEFAULT now())`);
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS invoices (
+    id text PRIMARY KEY, encounter_id text NOT NULL, patient_id text,
+    doctor_fee int NOT NULL, medicine_fee int NOT NULL, total int NOT NULL,
+    status text NOT NULL DEFAULT 'unpaid', qris_payload text, paid_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now())`);
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS invoice_items (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(), invoice_id text NOT NULL,
+    name text NOT NULL, qty int NOT NULL DEFAULT 1, unit_price int NOT NULL)`);
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS payments (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(), invoice_id text NOT NULL,
+    method text NOT NULL DEFAULT 'qris', amount int NOT NULL,
+    status text NOT NULL DEFAULT 'paid', paid_at timestamptz NOT NULL DEFAULT now())`);
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS medicine_stock (
+    id text PRIMARY KEY, name text NOT NULL, unit text NOT NULL DEFAULT 'tablet',
+    stock int NOT NULL DEFAULT 0, min_stock int NOT NULL DEFAULT 50, price int NOT NULL DEFAULT 0)`);
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS poli_schedules (
+    id text PRIMARY KEY, poli text NOT NULL, doctor text NOT NULL,
+    hours text NOT NULL, room text NOT NULL, quota int NOT NULL DEFAULT 30)`);
 }
 
 function patientIdOf(r: FhirResource): string | null {

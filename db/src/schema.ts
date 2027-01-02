@@ -1,5 +1,6 @@
 import {
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -64,4 +65,48 @@ export const waitlist = pgTable("waitlist", {
   clinic: text("clinic").notNull(),
   email: text("email").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const invoices = pgTable("invoices", {
+  id: text("id").primaryKey(),
+  encounterId: text("encounter_id").notNull(),
+  patientId: text("patient_id"),
+  doctorFee: integer("doctor_fee").notNull(),
+  medicineFee: integer("medicine_fee").notNull(),
+  total: integer("total").notNull(),
+  status: text("status").notNull().default("unpaid"),
+  qrisPayload: text("qris_payload"),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const invoiceItems = pgTable("invoice_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  invoiceId: text("invoice_id").notNull(),
+  name: text("name").notNull(),
+  qty: integer("qty").notNull().default(1),
+  unitPrice: integer("unit_price").notNull(),
+});
+export const payments = pgTable("payments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  invoiceId: text("invoice_id").notNull(),
+  method: text("method").notNull().default("qris"),
+  amount: integer("amount").notNull(),
+  status: text("status").notNull().default("paid"),
+  paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const medicineStock = pgTable("medicine_stock", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  unit: text("unit").notNull().default("tablet"),
+  stock: integer("stock").notNull().default(0),
+  minStock: integer("min_stock").notNull().default(50),
+  price: integer("price").notNull().default(0),
+});
+export const poliSchedules = pgTable("poli_schedules", {
+  id: text("id").primaryKey(),
+  poli: text("poli").notNull(),
+  doctor: text("doctor").notNull(),
+  hours: text("hours").notNull(),
+  room: text("room").notNull(),
+  quota: integer("quota").notNull().default(30),
 });

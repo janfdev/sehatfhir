@@ -657,3 +657,9 @@ ael.Requirement("hospital_roles_billing_qris") {
     statement = "Roles include owner (revenue/reports) and IT (user management); finished visits create invoices (doctor fee + medicine); pharmacist generates QRIS and simulates payment; revenue report shows paid totals."
     rationale = "Owner agreed 2027-01-02 to raise SehatFHIR to a hospital support system with owner, IT, pharmacist/cashier QRIS."
 }
+
+ael.Decision("hospital_schema_chart") {
+    title = "Operational tables plus shadcn chart"
+    decision = "Clinical data stays FHIR JSONB; operational data gets relational tables invoices, invoice_items, payments, medicine_stock, poli_schedules. Activity 7/30 day chart uses shadcn chart (Recharts)."
+    rationale = "Owner approved design 2027-01-02 and asked for Hairline or shadcn chart."
+}

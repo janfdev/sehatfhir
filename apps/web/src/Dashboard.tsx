@@ -27,6 +27,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Calendar } from "./components/ui/calendar";
 import { DataTable } from "./components/data-table";
 import { QRCodeSVG } from "qrcode.react";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "./components/ui/chart";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Popover, PopoverContent, PopoverTrigger } from "./components/ui/popover";
 
 const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
@@ -410,14 +412,15 @@ export function Dashboard() {
                 ))}
               </div>
             </div>
-            <div className="mt-5 flex h-36 items-end gap-1">
-              {activity.map((a) => (
-                <div key={a.date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${a.date}: ${a.visits} kunjungan`}>
-                  <div className="w-full rounded-t-md bg-teal-600" style={{ height: `${Math.max(4, (a.visits / Math.max(1, ...activity.map((x) => x.visits))) * 100)}%` }} />
-                  <span className="text-[11px] text-neutral-600">{a.date.slice(8)}</span>
-                </div>
-              ))}
-            </div>
+            <ChartContainer config={{ visits: { label: "Kunjungan", color: "#0f766e" } }} className="mt-5 h-56 w-full">
+              <BarChart data={activity.map((a) => ({ tanggal: a.date.slice(5), visits: a.visits }))}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="tanggal" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Bar dataKey="visits" fill="#0f766e" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ChartContainer>
           </section>
         ) : null}
         {view === "antrean" ? (
