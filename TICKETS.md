@@ -15,10 +15,10 @@ hanya bila semua PASS.
 ## Berikutnya
 
 - [x] T06 Modul billing TDD (23 test) — invoice persisten PostgreSQL menyusul di ticket yang sama ke PostgreSQL (bukan in-memory), test TDD
-- [ ] T07 Stok obat persisten + harga, CRUD admin/apoteker, test TDD
-- [ ] T08 Jadwal poli persisten, CRUD admin, test TDD
-- [ ] T09 Tagihan itemized dari resep asli (harga obat dari stok), test TDD
-- [ ] T10 Audit log per user (actor + role asli), halaman IT, test TDD
-- [ ] T11 Dashboard owner: pendapatan chart 7/30 hari, kunjungan per poli, dokter tersibuk
+- [x] T07 Stok obat persisten + harga, CRUD admin/apoteker, test TDD
+- [x] T08 Jadwal poli persisten, CRUD admin, test TDD
+- [x] T09 Tagihan itemized dari resep asli (harga obat dari stok), test TDD
+- [x] T10 Audit log per user (actor + role asli), halaman IT, test TDD
+- [x] T11 Dashboard owner: pendapatan chart 7/30 hari, kunjungan per poli, dokter tersibuk
 - [ ] T12 Landing representasi 6 role + QRIS untuk show client
 - [ ] T13 Verifikasi live semua role, screenshot README diperbarui

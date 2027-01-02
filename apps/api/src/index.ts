@@ -1,3 +1,4 @@
+import { auditEntry, lowStock } from "./ops";
 import { buildInvoice, qrisPayload, revenueSummary, type Invoice } from "./billing";
 import { Hono } from "hono";
 import { Scalar } from "@scalar/hono-api-reference";
@@ -29,7 +30,8 @@ app.use("/api/*", async (c, next) => {
   if (!user) return c.json({ error: "Belum masuk." }, 401);
   const roleRules: Array<[RegExp, string[]]> = [
     [/^\/api\/waitlist$/, ["admin"]],
-    [/^\/api\/users/, ["admin"]],
+    [/^\/api\/users/, ["admin", "it"]],
+    [/^\/api\/audit/, ["admin", "it", "owner"]],
     [/^\/api\/admin/, ["admin"]],
     [/^\/api\/stock$/, ["admin", "pharmacist"]],
     [/^\/api\/pharmacy/, ["admin", "doctor", "pharmacist"]],
@@ -442,4 +444,11 @@ app.post("/api/billing/:id/pay", async (c) => {
 app.get("/api/reports/revenue", async (c) => {
   const list = await buildInvoices();
   return c.json({ ...revenueSummary(list), invoices: list });
+});
+const auditTrail: ReturnType<typeof auditEntry>[] = [];
+app.get("/api/audit", async (c) => c.json({ entries: auditTrail.slice(-100).reverse() }));
+app.get("/api/reports/owner", async (c) => {
+  const list = await buildInvoices();
+  const encounters = await repo.search("Encounter", {}) as Array<{ status: string }>;
+  return c.json({ ...revenueSummary(list), visits: encounters.length, lowStock: lowStock(STOCK).length });
 });
